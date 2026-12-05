@@ -1029,29 +1029,66 @@ async function exportPDF(property) {
         55
     );
 
-    pdf.text(
-        "Bill To:",
-        15,
-        90
-    );
+  pdf.setFillColor(
+    245,
+    245,
+    245
+);
 
-    pdf.text(
-        "ClearSky Realty Inc.",
-        15,
-        98
-    );
+pdf.rect(
+    10,
+    82,
+    85,
+    40,
+    "F"
+);
 
-    pdf.text(
-        "202 49th St. S.E.",
-        15,
-        106
-    );
+pdf.setDrawColor(
+    200,
+    200,
+    200
+);
 
-    pdf.text(
-        "Canton, OH 44707",
-        15,
-        114
-    );
+pdf.rect(
+    10,
+    82,
+    85,
+    40
+);
+
+pdf.setFont(
+    "helvetica",
+    "bold"
+);
+
+pdf.text(
+    "BILL TO",
+    15,
+    92
+);
+
+pdf.setFont(
+    "helvetica",
+    "normal"
+);
+
+pdf.text(
+    "ClearSky Realty Inc.",
+    15,
+    102
+);
+
+pdf.text(
+    "202 49th St. S.E.",
+    15,
+    110
+);
+
+pdf.text(
+    "Canton, OH 44707",
+    15,
+    118
+);
 
     pdf.text(
         "Property: " + property,
