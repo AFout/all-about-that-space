@@ -118,6 +118,22 @@ onclick="addTask()">
 
 </button>
 
+<button
+class="complete-btn"
+style="background:#c62828;"
+onclick="deleteRoom()">
+
+🗑 Delete Room
+
+</button>
+<button
+class="complete-btn"
+style="background:#F4B400;color:black;"
+onclick="renameRoom()">
+
+✏️ Rename Room
+
+</button>
 <div id="taskList"></div>
 <div class="notes-title">
 📝 Notes
@@ -378,6 +394,256 @@ function returnHome() {
             "index.html";
 
     }
+
+}
+function deleteRoom() {
+
+    const confirmed =
+        confirm(
+            "Delete this custom room?"
+        );
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+    const currentProperty =
+        localStorage.getItem(
+            "CurrentProperty"
+        );
+
+    const roomName =
+        document.getElementById(
+            "roomName"
+        ).value.trim();
+
+    let customRooms =
+        JSON.parse(
+            localStorage.getItem(
+                currentProperty +
+                "_CustomRoomReports"
+            )
+        ) || [];
+
+    customRooms =
+        customRooms.filter(
+            room =>
+                !room.startsWith(
+                    roomName
+                )
+        );
+
+    localStorage.setItem(
+        currentProperty +
+        "_CustomRoomReports",
+        JSON.stringify(
+            customRooms
+        )
+    );
+
+    localStorage.removeItem(
+        currentProperty +
+        "_" +
+        roomName +
+        "_Tasks"
+    );
+
+    localStorage.removeItem(
+        currentProperty +
+        "_" +
+        roomName +
+        "_TaskStates"
+    );
+
+    localStorage.removeItem(
+        currentProperty +
+        "_" +
+        roomName +
+        "_Notes"
+    );
+
+    location.href =
+        "index.html";
+
+}
+function renameRoom() {
+
+    const currentProperty =
+        localStorage.getItem(
+            "CurrentProperty"
+        );
+
+    const oldRoomName =
+        localStorage.getItem(
+            "SelectedCustomRoom"
+        );
+
+    if (!oldRoomName) {
+
+        alert(
+            "Please open an existing room first."
+        );
+
+        return;
+
+    }
+
+    const newRoomName =
+        prompt(
+            "Enter new room name:",
+            oldRoomName
+        );
+
+    if (
+        !newRoomName ||
+        newRoomName.trim() === ""
+    ) {
+
+        return;
+
+    }
+
+    const oldName =
+        oldRoomName.toUpperCase();
+
+    const newName =
+        newRoomName.trim().toUpperCase();
+
+    let customRooms =
+        JSON.parse(
+            localStorage.getItem(
+                currentProperty +
+                "_CustomRoomReports"
+            )
+        ) || [];
+
+    const roomIndex =
+        customRooms.findIndex(
+            room =>
+                room.startsWith(
+                    oldName
+                )
+        );
+
+    if (
+        roomIndex >= 0
+    ) {
+
+        customRooms[
+            roomIndex
+        ] =
+        customRooms[
+            roomIndex
+        ].replace(
+            oldName,
+            newName
+        );
+
+    }
+
+    localStorage.setItem(
+        currentProperty +
+        "_CustomRoomReports",
+        JSON.stringify(
+            customRooms
+        )
+    );
+
+    const tasks =
+        localStorage.getItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_Tasks"
+        );
+
+    const taskStates =
+        localStorage.getItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_TaskStates"
+        );
+
+    const notes =
+        localStorage.getItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_Notes"
+        );
+
+    if (tasks) {
+
+        localStorage.setItem(
+            currentProperty +
+            "_" +
+            newName +
+            "_Tasks",
+            tasks
+        );
+
+        localStorage.removeItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_Tasks"
+        );
+
+    }
+
+    if (taskStates) {
+
+        localStorage.setItem(
+            currentProperty +
+            "_" +
+            newName +
+            "_TaskStates",
+            taskStates
+        );
+
+        localStorage.removeItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_TaskStates"
+        );
+
+    }
+
+    if (notes) {
+
+        localStorage.setItem(
+            currentProperty +
+            "_" +
+            newName +
+            "_Notes",
+            notes
+        );
+
+        localStorage.removeItem(
+            currentProperty +
+            "_" +
+            oldName +
+            "_Notes"
+        );
+
+    }
+
+    localStorage.setItem(
+        "SelectedCustomRoom",
+        newName
+    );
+
+    document.getElementById(
+        "roomName"
+    ).value = newName;
+
+    alert(
+        "Room renamed successfully!"
+    );
 
 }
 window.onload = function() {
