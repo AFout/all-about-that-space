@@ -1017,6 +1017,7 @@ async function exportPDF(property) {
     const { jsPDF } = window.jspdf;
 
     const pdf = new jsPDF();
+/*
 
     const logo = new Image();
 
@@ -1036,6 +1037,7 @@ async function exportPDF(property) {
         80,
         32
     );
+*/
 
    let amount = 0;
 
@@ -1043,7 +1045,6 @@ const charges =
     document.querySelectorAll(
         ".chargeAmount"
     );
-
 charges.forEach(charge => {
 
     amount +=
@@ -1369,25 +1370,52 @@ pdf.setTextColor(
 
     pdf.setFontSize(14);
 
-    pdf.setFillColor(
-    232,
-    245,
-    233
+   // CHARGES HEADER
+
+pdf.setFillColor(
+    22,
+    151,
+    201
 );
 
 pdf.rect(
     15,
     y + 10,
     180,
-    15,
+    10,
     "F"
+);
+
+pdf.setTextColor(
+    255,
+    255,
+    255
 );
 
 pdf.setFont(
     "helvetica",
     "bold"
 );
-let chargeY = y + 10;
+
+pdf.text(
+    "CHARGES",
+    105,
+    y + 17,
+    { align: "center" }
+);
+
+pdf.setTextColor(
+    0,
+    0,
+    0
+);
+
+pdf.setFont(
+    "helvetica",
+    "normal"
+);
+
+let chargeY = y + 30;
 
 document
 .querySelectorAll(
@@ -1396,7 +1424,6 @@ document
 .forEach((desc, index) => {
 
     const price =
-
         document
         .querySelectorAll(
             ".chargeAmount"
@@ -1405,30 +1432,59 @@ document
 
     if (desc.value || price) {
 
-        pdf.text(
-            desc.value +
-            " - $" +
-            price,
-
+        pdf.rect(
             15,
-
-            chargeY
+            chargeY - 5,
+            130,
+            10
         );
 
-        chargeY += 8;
+        pdf.rect(
+            145,
+            chargeY - 5,
+            50,
+            10
+        );
+
+        pdf.text(
+            desc.value,
+            20,
+            chargeY + 2
+        );
+
+        pdf.text(
+            "$" + price,
+            150,
+            chargeY + 2
+        );
+
+        chargeY += 10;
 
     }
 
 });
 
 y = chargeY;
+pdf.setFillColor(
+    232,
+    245,
+    233
+);
+
+pdf.rect(
+    15,
+    y + 5,
+    180,
+    15,
+    "F"
+); 
 
 pdf.setFontSize(16);
 
 pdf.text(
     "AMOUNT DUE: $" + amount,
     105,
-    y + 20,
+    y + 15,
     { align: "center" }
 );
 
@@ -1446,28 +1502,28 @@ pdf.setDrawColor(
 
 pdf.line(
     15,
-    y + 35,
+    y + 30 ,
     195,
-    y + 35
+    y + 30
 );
     pdf.text(
         "Invoice Due Immediately",
         105,
-        270,
+        y+40,
         { align: "center" }
     );
 
     pdf.text(
         "Thank You For Your Business!",
         105,
-        278,
+        y+48,
         { align: "center" }
     );
 
     pdf.save(
         property.replaceAll(
             " ",
-            "_"
+            "_" 
         ) +
         "_Invoice.pdf"
     );
@@ -1476,3 +1532,4 @@ pdf.line(
 </script>
 </body>
 </html>
+	
