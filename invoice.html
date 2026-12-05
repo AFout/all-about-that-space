@@ -490,14 +490,19 @@ Canton, OH 44707
 </div>
 <label>
 
-Amount Due
+<h3>Charges</h3>
 
-</label>
+<div id="chargeContainer">
 
-<input
-    id="invoiceAmount"
-    type="number"
-    placeholder="Enter Amount">
+</div>
+
+<button
+    type="button"
+    onclick="addCharge()">
+
+    ➕ Add Charge
+
+</button>
 
 <h2>
 
@@ -545,6 +550,7 @@ ${tableRows}
 </button>
 
 `;
+addCharge();
 }
 function copyInvoice(property) {
 const today = new Date();
@@ -843,6 +849,33 @@ alert(
     "Invoice Saved!"
 );
 }
+function addCharge() {
+
+    document.getElementById(
+        "chargeContainer"
+    ).insertAdjacentHTML(
+        "beforeend",
+
+        `
+        <div style="margin-top:10px;">
+
+            <input
+                class="chargeDescription"
+                type="text"
+                placeholder="Description">
+
+            <br><br>
+
+            <input
+                class="chargeAmount"
+                type="number"
+                placeholder="Amount">
+
+        </div>
+        `
+    );
+
+}	
 function loadInvoices() {
 
     const invoices =
@@ -856,6 +889,7 @@ function loadInvoices() {
     document.getElementById(
         "invoiceHistory"
     ).innerHTML =
+		
 
         invoices.length
 
@@ -1003,10 +1037,21 @@ async function exportPDF(property) {
         32
     );
 
-    const amount =
-        document.getElementById(
-            "invoiceAmount"
-        ).value || "0.00";
+   let amount = 0;
+
+const charges =
+    document.querySelectorAll(
+        ".chargeAmount"
+    );
+
+charges.forEach(charge => {
+
+    amount +=
+        Number(
+            charge.value
+        ) || 0;
+
+});
 
     const invoiceNumber =
         localStorage.getItem(
@@ -1342,6 +1387,41 @@ pdf.setFont(
     "helvetica",
     "bold"
 );
+let chargeY = y + 10;
+
+document
+.querySelectorAll(
+    ".chargeDescription"
+)
+.forEach((desc, index) => {
+
+    const price =
+
+        document
+        .querySelectorAll(
+            ".chargeAmount"
+        )[index]
+        .value;
+
+    if (desc.value || price) {
+
+        pdf.text(
+            desc.value +
+            " - $" +
+            price,
+
+            15,
+
+            chargeY
+        );
+
+        chargeY += 8;
+
+    }
+
+});
+
+y = chargeY;
 
 pdf.setFontSize(16);
 
