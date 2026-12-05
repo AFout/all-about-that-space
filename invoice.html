@@ -1287,11 +1287,38 @@ pdf.setTextColor(
 
     pdf.setFontSize(14);
 
-    pdf.text(
-        "Amount Due: $" + amount,
-        15,
-        y + 20
-    );
+    pdf.setFillColor(
+    232,
+    245,
+    233
+);
+
+pdf.rect(
+    15,
+    y + 10,
+    180,
+    15,
+    "F"
+);
+
+pdf.setFont(
+    "helvetica",
+    "bold"
+);
+
+pdf.setFontSize(16);
+
+pdf.text(
+    "AMOUNT DUE: $" + amount,
+    105,
+    y + 20,
+    { align: "center" }
+);
+
+pdf.setFont(
+    "helvetica",
+    "normal"
+);
 
     pdf.setFontSize(11);
 
