@@ -626,7 +626,35 @@ function resetAllData() {
 
     if (confirmed) {
 
-        localStorage.clear();
+        const invoices =
+    localStorage.getItem(
+        "Invoices"
+    );
+
+const nextInvoiceNumber =
+    localStorage.getItem(
+        "NextInvoiceNumber"
+    );
+
+localStorage.clear();
+
+if (invoices) {
+
+    localStorage.setItem(
+        "Invoices",
+        invoices
+    );
+
+}
+
+if (nextInvoiceNumber) {
+
+    localStorage.setItem(
+        "NextInvoiceNumber",
+        nextInvoiceNumber
+    );
+
+}
 
         alert(
             "All cleaning data has been reset."
