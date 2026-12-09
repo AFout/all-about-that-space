@@ -726,6 +726,11 @@ function saveInvoice(property) {
         today.getFullYear();
 
     const invoiceName =
+		const invoiceNumber =
+    localStorage.getItem(
+        "NextInvoiceNumber"
+    ) || 1002;
+
 
         month +
         "_" +
@@ -873,15 +878,6 @@ invoiceText +=
     "\n\n" +
 
     "================================\n\n" +
-	customRooms.forEach(
-    room => {
-
-        invoiceText +=
-            room +
-            "\n";
-
-    }
-);
 
 invoiceText +=
 
@@ -914,10 +910,6 @@ invoiceText +=
     "$" +
     amount;
 
-    "AMOUNT DUE\n\n" +
-
-    "$" +
-    amount;
 let invoices =
 
     JSON.parse(
