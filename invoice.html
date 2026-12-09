@@ -731,8 +731,8 @@ function saveInvoice(property) {
         "NextInvoiceNumber"
     ) || 1002;
 
-
-        month +
+	constinvoiceName=
+	month +
         "_" +
         day +
         "_" +
@@ -884,6 +884,7 @@ invoiceText +=
     "\n\n" +
 
     "CHARGES\n\n";
+
 
 charges.forEach(charge => {
 
