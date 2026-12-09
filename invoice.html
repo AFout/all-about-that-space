@@ -724,12 +724,24 @@ function saveInvoice(property) {
 
     const year =
         today.getFullYear();
+	
+		const invoiceName =
 
-    const invoiceName =
+    month +
+    "_" +
+    day +
+    "_" +
+    year +
+    "_" +
+
+    property.replaceAll(
+        " ",
+        "_"
+    );
 		const invoiceNumber =
     localStorage.getItem(
         "NextInvoiceNumber"
-    ) || 318;
+    ) || 1002;
 
 const invoiceName =
 
