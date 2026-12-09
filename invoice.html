@@ -753,6 +753,37 @@ document
         ) || 0;
 
 });
+	const charges = [];
+
+document
+.querySelectorAll(
+    ".chargeDescription"
+)
+.forEach((desc, index) => {
+
+    const price =
+
+        document
+        .querySelectorAll(
+            ".chargeAmount"
+        )[index]
+        .value;
+
+    if (desc.value || price) {
+
+        charges.push({
+
+            description:
+                desc.value,
+
+            amount:
+                price
+
+        });
+
+    }
+
+});
 
     let invoiceText =
 
