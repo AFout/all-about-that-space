@@ -859,9 +859,26 @@ invoices.push({
 
     name: invoiceName,
 
+    invoiceNumber: invoiceNumber,
+
     invoice: invoiceText,
 
-    amount: amount
+    amount: amount,
+
+    property: property,
+
+    invoiceDate:
+        month +
+        "/" +
+        day +
+        "/" +
+        year,
+
+    charges: charges,
+
+    reports: reports,
+
+    customRooms: customRooms
 
 });
 localStorage.setItem(
