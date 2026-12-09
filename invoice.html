@@ -890,7 +890,32 @@ invoiceText +=
 
     "\n\n" +
 
+    "CHARGES\n\n";
+
+charges.forEach(charge => {
+
+    invoiceText +=
+
+        charge.description +
+
+        " - $" +
+
+        charge.amount +
+
+        "\n";
+
+});
+
+invoiceText +=
+
+    "\n\n" +
+
     "================================\n\n" +
+
+    "AMOUNT DUE\n\n" +
+
+    "$" +
+    amount;
 
 invoiceText +=
 
