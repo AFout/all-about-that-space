@@ -588,11 +588,20 @@ const invoiceDate =
 
     today.getFullYear();
 
-    const amount =
+    let amount = 0;
 
-        document.getElementById(
-            "invoiceAmount"
-        ).value;
+document
+.querySelectorAll(
+    ".chargeAmount"
+)
+.forEach(charge => {
+
+    amount +=
+        Number(
+            charge.value
+        ) || 0;
+
+});
 
     let invoiceText =
 
@@ -730,11 +739,20 @@ function saveInvoice(property) {
             "_"
         );
 
-    const amount =
+   let amount = 0;
 
-        document.getElementById(
-            "invoiceAmount"
-        ).value;
+document
+.querySelectorAll(
+    ".chargeAmount"
+)
+.forEach(charge => {
+
+    amount +=
+        Number(
+            charge.value
+        ) || 0;
+
+});
 
     let invoiceText =
 
