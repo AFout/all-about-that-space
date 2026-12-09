@@ -877,19 +877,7 @@ invoiceText +=
 
     "\n\n" +
 
-    "================================\n\n" +
-
-    "AMOUNT DUE\n\n" +
-
-    "$" +
-    amount;
-
-invoiceText +=
-
-    "\n\n" +
-
     "CHARGES\n\n";
-
 
 charges.forEach(charge => {
 
@@ -905,6 +893,16 @@ charges.forEach(charge => {
 
 });
 
+invoiceText +=
+
+    "\n\n" +
+
+    "================================\n\n" +
+
+    "AMOUNT DUE\n\n" +
+
+    "$" +
+    amount;
 invoiceText +=
 
     "\n\n" +
