@@ -617,17 +617,14 @@ function openCustomRoom(roomName) {
 
 function resetAllData() {
 
-   const confirmed = confirm(
-
+    const confirmed = confirm(
         "WARNING!\n\n" +
         "This will permanently delete:\n\n" +
         "- Properties\n" +
         "- Reports\n" +
-        "- Custom Rooms\n" +
-        "- Saved Invoices\n\n" +
-        "This cannot be undone.\n\n" +
+        "- Custom Rooms\n\n" +
+        "Saved invoices will be kept.\n\n" +
         "Continue?"
-
     );
 
     if (!confirmed) {
@@ -636,15 +633,42 @@ function resetAllData() {
 
     }
 
+    const invoices =
+        localStorage.getItem(
+            "Invoices"
+        );
+
+    const nextInvoiceNumber =
+        localStorage.getItem(
+            "NextInvoiceNumber"
+        );
+
     localStorage.clear();
 
-alert(
-    "App Reset Complete"
-);
+    if (invoices) {
 
-window.location.href =
-    "properties.html";
+        localStorage.setItem(
+            "Invoices",
+            invoices
+        );
 
+    }
+
+    if (nextInvoiceNumber) {
+
+        localStorage.setItem(
+            "NextInvoiceNumber",
+            nextInvoiceNumber
+        );
+
+    }
+
+    alert(
+        "App Reset Complete"
+    );
+
+    window.location.href =
+        "properties.html";
 
 }
 function updateClock() {
