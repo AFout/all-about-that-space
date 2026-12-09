@@ -127,7 +127,6 @@ body {
     width: 250px;
     min-height: 330px;
     margin-left: 20px;
-
     border: 3px solid #1697C9;
 }
 
@@ -605,7 +604,6 @@ const propertyAddress =
 }
 function openCustomRoom(roomName) {
 
-  
 
     localStorage.setItem(
         "SelectedCustomRoom",
@@ -619,50 +617,34 @@ function openCustomRoom(roomName) {
 
 function resetAllData() {
 
-    const confirmed =
-        confirm(
-            "Are you sure you want to reset all cleaning data?"
-        );
+   const confirmed = confirm(
 
-    if (confirmed) {
+        "WARNING!\n\n" +
+        "This will permanently delete:\n\n" +
+        "- Properties\n" +
+        "- Reports\n" +
+        "- Custom Rooms\n" +
+        "- Saved Invoices\n\n" +
+        "This cannot be undone.\n\n" +
+        "Continue?"
 
-        const invoices =
-    localStorage.getItem(
-        "Invoices"
     );
 
-const nextInvoiceNumber =
-    localStorage.getItem(
-        "NextInvoiceNumber"
-    );
+    if (!confirmed) {
 
-localStorage.clear();
-
-if (invoices) {
-
-    localStorage.setItem(
-        "Invoices",
-        invoices
-    );
-
-}
-
-if (nextInvoiceNumber) {
-
-    localStorage.setItem(
-        "NextInvoiceNumber",
-        nextInvoiceNumber
-    );
-
-}
-
-        alert(
-            "All cleaning data has been reset."
-        );
-
-        location.reload();
+        return;
 
     }
+
+    localStorage.clear();
+
+alert(
+    "App Reset Complete"
+);
+
+window.location.href =
+    "properties.html";
+
 
 }
 function updateClock() {
@@ -781,7 +763,7 @@ if (currentProperty) {
 function changeProperty() {
 
     window.location.href =
-        "./properties.html";
+        "properties.html";
 
 }
 </script>
