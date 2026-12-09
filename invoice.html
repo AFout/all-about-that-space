@@ -273,6 +273,17 @@ function loadProperties() {
 
 loadProperties();
 loadInvoices();
+
+if (!localStorage.getItem(
+    "NextInvoiceNumber"
+)) {
+
+    localStorage.setItem(
+        "NextInvoiceNumber",
+        "318"
+    );
+
+}
 function loadInvoice(property) {
 const today = new Date();
 
