@@ -743,20 +743,6 @@ function saveInvoice(property) {
         "NextInvoiceNumber"
     ) || 1002;
 
-const invoiceName =
-
-    month +
-    "_" +
-    day +
-    "_" +
-    year +
-    "_" +
-
-    property.replaceAll(
-        " ",
-        "_"
-    );
-
    let amount = 0;
 
 document
@@ -886,25 +872,6 @@ document
 
         }
     );
-invoiceText +=
-
-    "\n\n" +
-
-    "CHARGES\n\n";
-
-charges.forEach(charge => {
-
-    invoiceText +=
-
-        charge.description +
-
-        " - $" +
-
-        charge.amount +
-
-        "\n";
-
-});
 
 invoiceText +=
 
