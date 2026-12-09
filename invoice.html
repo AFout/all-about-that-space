@@ -729,20 +729,21 @@ function saveInvoice(property) {
 		const invoiceNumber =
     localStorage.getItem(
         "NextInvoiceNumber"
-    ) || 1002;
+    ) || 318;
 
-	constinvoiceName=
-	month +
-        "_" +
-        day +
-        "_" +
-        year +
-        "_" +
+const invoiceName =
 
-        property.replaceAll(
-            " ",
-            "_"
-        );
+    month +
+    "_" +
+    day +
+    "_" +
+    year +
+    "_" +
+
+    property.replaceAll(
+        " ",
+        "_"
+    );
 
    let amount = 0;
 
