@@ -274,14 +274,6 @@ function loadProperties() {
 loadProperties();
 loadInvoices();
 
-if (!localStorage.getItem(
-    "NextInvoiceNumber"
-)) {
-
-    localStorage.setItem(
-        "NextInvoiceNumber",
-        "1002"
-    );
 
 }
 function loadInvoice(property) {
