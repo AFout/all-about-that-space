@@ -724,7 +724,17 @@ function saveInvoice(property) {
 		const invoiceNumber =
     document.getElementById(
         "invoiceNumber"
-    ).value || "";
+    ).value.trim();
+
+if (!invoiceNumber) {
+
+    alert(
+        "Please enter an invoice number."
+    );
+
+    return;
+
+}
 
 const invoiceName =
 
