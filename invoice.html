@@ -721,7 +721,12 @@ function saveInvoice(property) {
     const year =
         today.getFullYear();
 	
-		const invoiceName =
+		const invoiceNumber =
+    document.getElementById(
+        "invoiceNumber"
+    ).value || "";
+
+const invoiceName =
 
     "Invoice_" +
     invoiceNumber +
@@ -731,10 +736,7 @@ function saveInvoice(property) {
         " ",
         "_"
     );
-	const invoiceNumber =
-    document.getElementById(
-        "invoiceNumber"
-    ).value || "";
+
 
    let amount = 0;
 
