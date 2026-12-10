@@ -274,8 +274,6 @@ function loadProperties() {
 loadProperties();
 loadInvoices();
 
-
-}
 function loadInvoice(property) {
 const today = new Date();
 
@@ -725,11 +723,8 @@ function saveInvoice(property) {
 	
 		const invoiceName =
 
-    month +
-    "_" +
-    day +
-    "_" +
-    year +
+    "Invoice_" +
+    invoiceNumber +
     "_" +
 
     property.replaceAll(
@@ -945,17 +940,7 @@ localStorage.setItem(
     )
 
 );
-	localStorage.setItem(
-
-    "NextInvoiceNumber",
-
-    String(
-        Number(
-            invoiceNumber
-        ) + 1
-    )
-
-);
+	
 
 alert(
     "Invoice Saved!"
