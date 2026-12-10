@@ -744,10 +744,10 @@ function saveInvoice(property) {
         " ",
         "_"
     );
-		const invoiceNumber =
-    localStorage.getItem(
-        "NextInvoiceNumber"
-    ) || 1002;
+	const invoiceNumber =
+    document.getElementById(
+        "invoiceNumber"
+    ).value || "";
 
    let amount = 0;
 
