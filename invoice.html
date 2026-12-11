@@ -778,19 +778,6 @@ document
         )[index]
         .value;
 
-  document
-.querySelectorAll(
-    ".chargeDescription"
-)
-.forEach((desc, index) => {
-
-    const price =
-        document
-        .querySelectorAll(
-            ".chargeAmount"
-        )[index]
-        .value;
-
     if (desc.value || price) {
 
         charges.push({
