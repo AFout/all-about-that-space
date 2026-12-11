@@ -1422,9 +1422,11 @@ pdf.setTextColor(
 
     });
 
-    rooms.forEach(room => {
+   rooms.forEach(room => {
 
-       const noteLines =
+    if (room[1]) {
+
+        const noteLines =
     pdf.splitTextToSize(
         room[1].replace(/\n/g, " "),
         120
