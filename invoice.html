@@ -1444,6 +1444,14 @@ const rowHeight =
         roomLines.length
     ) * 6 + 10;
 
+if (y + rowHeight > 250) {
+
+    pdf.addPage();
+
+    y = 20;
+
+}
+
 pdf.rect(
     15,
     y - 5,
@@ -1471,14 +1479,6 @@ pdf.text(
 );
 
 y += rowHeight;
-
-            if (y > 250) {
-
-                pdf.addPage();
-
-                y = 20;
-
-            }
 
         }
 
