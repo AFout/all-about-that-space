@@ -1424,18 +1424,10 @@ pdf.setTextColor(
 
     rooms.forEach(room => {
 
-        if (room[1]) {
-
-            const noteLines =
-                pdf.splitTextToSize(
-                    room[1].replace(/\n/g, " "),
-                    130
-                );
-
-           const noteLines =
+       const noteLines =
     pdf.splitTextToSize(
         room[1].replace(/\n/g, " "),
-        130
+        120
     );
 
 const roomLines =
@@ -1450,13 +1442,33 @@ const rowHeight =
         roomLines.length
     ) * 6 + 10;
 
-            pdf.text(
-                noteLines,
-                73,
-                y
-            );
+pdf.rect(
+    15,
+    y - 5,
+    55,
+    rowHeight
+);
 
-            y += rowHeight;
+pdf.rect(
+    70,
+    y - 5,
+    125,
+    rowHeight
+);
+
+pdf.text(
+    roomLines,
+    18,
+    y
+);
+
+pdf.text(
+    noteLines,
+    73,
+    y
+);
+
+y += rowHeight;
 
             if (y > 250) {
 
