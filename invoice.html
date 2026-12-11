@@ -1127,6 +1127,7 @@ async function exportPDF(property) {
 
     const pdf = new jsPDF();
 
+
     const logo = new Image();
 
     logo.src = "./logo.png";
@@ -1422,63 +1423,54 @@ pdf.setTextColor(
 
     });
 
-   rooms.forEach(room => {
+    rooms.forEach(room => {
 
-    if (room[1]) {
+        if (room[1]) {
 
-        const noteLines =
-    pdf.splitTextToSize(
-        room[1].replace(/\n/g, " "),
-        120
-    );
+            const noteLines =
+                pdf.splitTextToSize(
+                    room[1].replace(/\n/g, " "),
+                    130
+                );
 
-const roomLines =
-    pdf.splitTextToSize(
-        room[0],
-        45
-    );
+            const rowHeight =
+                (noteLines.length * 6) + 10;
 
-const rowHeight =
-    Math.max(
-        noteLines.length,
-        roomLines.length
-    ) * 6 + 10;
+            pdf.rect(
+                15,
+                y - 5,
+                35,
+                rowHeight
+            );
 
-if (y + rowHeight > 250) {
+            pdf.rect(
+                50,
+                y - 5,
+                145,
+                rowHeight
+            );
 
-    pdf.addPage();
+            pdf.text(
+                room[0],
+                18,
+                y
+            );
 
-    y = 20;
+            pdf.text(
+                noteLines,
+                53,
+                y
+            );
 
-}
+            y += rowHeight;
 
-pdf.rect(
-    15,
-    y - 5,
-    55,
-    rowHeight
-);
+            if (y > 250) {
 
-pdf.rect(
-    70,
-    y - 5,
-    125,
-    rowHeight
-);
+                pdf.addPage();
 
-pdf.text(
-    roomLines,
-    18,
-    y
-);
+                y = 20;
 
-pdf.text(
-    noteLines,
-    73,
-    y
-);
-
-y += rowHeight;
+            }
 
         }
 
@@ -1533,8 +1525,6 @@ pdf.setFont(
 
 let chargeY = y + 30;
 
-const charges = [];
-
 document
 .querySelectorAll(
     ".chargeDescription"
@@ -1550,27 +1540,39 @@ document
 
     if (desc.value || price) {
 
-        charges.push({
+        pdf.rect(
+            15,
+            chargeY - 5,
+            130,
+            10
+        );
 
-            description:
-                desc.value,
+        pdf.rect(
+            145,
+            chargeY - 5,
+            50,
+            10
+        );
 
-            amount:
-                price
+        pdf.text(
+            desc.value,
+            20,
+            chargeY + 2
+        );
 
-        });
+        pdf.text(
+            "$" + price,
+            150,
+            chargeY + 2
+        );
+
+        chargeY += 10;
 
     }
 
 });
+
 y = chargeY;
-	if (y + 50 > 270) {
-
-    pdf.addPage();
-
-    y = 20;
-
-}
 pdf.setFillColor(
     232,
     245,
