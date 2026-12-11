@@ -1433,7 +1433,10 @@ pdf.setTextColor(
                 );
 
             const rowHeight =
-                (noteLines.length * 6) + 10;
+    Math.max(
+        noteLines.length,
+        roomLines.length
+    ) * 6 + 10;
 
             pdf.rect(
                 15,
@@ -1449,11 +1452,17 @@ pdf.setTextColor(
                 rowHeight
             );
 
-            pdf.text(
-                room[0],
-                18,
-                y
-            );
+            const roomLines =
+    pdf.splitTextToSize(
+        room[0],
+        45
+    );
+
+pdf.text(
+    roomLines,
+    18,
+    y
+);
 
             pdf.text(
                 noteLines,
