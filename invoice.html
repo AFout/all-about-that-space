@@ -778,6 +778,19 @@ document
         )[index]
         .value;
 
+  document
+.querySelectorAll(
+    ".chargeDescription"
+)
+.forEach((desc, index) => {
+
+    const price =
+        document
+        .querySelectorAll(
+            ".chargeAmount"
+        )[index]
+        .value;
+
     if (desc.value || price) {
 
         charges.push({
@@ -1533,6 +1546,8 @@ pdf.setFont(
 
 let chargeY = y + 30;
 
+const charges = [];
+
 document
 .querySelectorAll(
     ".chargeDescription"
@@ -1548,39 +1563,27 @@ document
 
     if (desc.value || price) {
 
-        pdf.rect(
-            15,
-            chargeY - 5,
-            130,
-            10
-        );
+        charges.push({
 
-        pdf.rect(
-            145,
-            chargeY - 5,
-            50,
-            10
-        );
+            description:
+                desc.value,
 
-        pdf.text(
-            desc.value,
-            20,
-            chargeY + 2
-        );
+            amount:
+                price
 
-        pdf.text(
-            "$" + price,
-            150,
-            chargeY + 2
-        );
-
-        chargeY += 10;
+        });
 
     }
 
 });
-
 y = chargeY;
+	if (y + 50 > 270) {
+
+    pdf.addPage();
+
+    y = 20;
+
+}
 pdf.setFillColor(
     232,
     245,
