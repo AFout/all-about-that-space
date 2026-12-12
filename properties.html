@@ -95,6 +95,33 @@ button:hover {
 
 
 </style>
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
+  authDomain: "all-about-that-space.firebaseapp.com",
+  projectId: "all-about-that-space",
+  storageBucket: "all-about-that-space.firebasestorage.app",
+  messagingSenderId: "542229287421",
+  appId: "1:542229287421:web:65e492193441f8ae6a0994"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+window.collection = collection;
+window.addDoc = addDoc;
+
+</script>    
 
 </head>
 
@@ -157,7 +184,7 @@ onclick="location.href='invoice.html'">
 
 <script>
 
-function saveProperty() {
+async function saveProperty() {
 
     const address =
         document.getElementById(
@@ -191,6 +218,23 @@ function saveProperty() {
             properties
         )
     );
+    try {
+
+    await addDoc(
+        collection(db, "properties"),
+        {
+            address: address,
+            created: new Date().toISOString()
+        }
+    );
+
+    console.log("Property saved to Firebase");
+
+} catch (error) {
+
+    console.error(error);
+
+}
 
     loadProperties();
 
