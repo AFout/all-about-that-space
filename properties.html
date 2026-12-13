@@ -283,39 +283,37 @@ async function loadProperties() {
 
         console.log(properties);
 
-        document.getElementById(
-            "propertyList"
-        ).innerHTML =
+       document.getElementById(
+    "propertyList"
+).innerHTML =
 
-            properties.length
+    properties.length
 
-            ?
+    ?
 
-            properties.map(
-    property =>
+    properties.map(property =>
 
-    `<div class="property" style="display:flex;justify-content:space-between;align-items:center;">
+        `<div class="property" style="display:flex;justify-content:space-between;align-items:center;">
 
-        <span
-            onclick="selectProperty('${property.address}')"
-            style="cursor:pointer;">
-            🏠 ${property.address}
-        </span>
+            <span
+                onclick="selectProperty('${property.address}')"
+                style="cursor:pointer;">
+                🏠 ${property.address}
+            </span>
 
-        <span
-            onclick="deleteProperty('${property.id}')"
-            style="cursor:pointer;font-size:20px;color:red;">
-            🗑️
-        </span>
+            <span
+                onclick="deleteProperty('${property.id}')"
+                style="cursor:pointer;color:red;font-size:20px;">
+                🗑️
+            </span>
 
-    </div>`
+        </div>`
 
-).join("")
+    ).join("")
 
-            :
+    :
 
-            "No Properties Yet";
-
+    "No Properties Yet";
     } catch (error) {
 
         console.error(
