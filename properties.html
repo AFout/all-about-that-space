@@ -250,13 +250,13 @@ async function saveProperty() {
 
 async function loadProperties() {
 
-    const snapshot =
-        await getDocs(
-            collection(
-                db,
-                "properties"
-            )
-        );
+    cconst snapshot =
+    await window.getDocs(
+        window.collection(
+            window.db,
+            "properties"
+        )
+    );
 
     const properties = [];
 
