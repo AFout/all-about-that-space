@@ -274,9 +274,10 @@ async function loadProperties() {
 
         snapshot.forEach(doc => {
 
-            properties.push(
-                doc.data().address
-            );
+            properties.push({
+    id: doc.id,
+    address: doc.data().address
+});
 
         });
 
@@ -291,15 +292,30 @@ async function loadProperties() {
             ?
 
             properties.map(
-                property =>
+    property =>
 
-                `<div
-                    class="property"
-                    onclick="selectProperty('${property}')">
+    `<div class="property">
 
-                    🏠 ${property}
+        <span
+            onclick="selectProperty('${property.address}')"
+            style="cursor:pointer;">
+            🏠 ${property.address}
+        </span>
 
-                </div>`
+        <span
+            onclick="deleteProperty('${property.id}')"
+            style="
+                float:right;
+                color:red;
+                cursor:pointer;
+                font-size:20px;
+            ">
+            🗑️
+        </span>
+
+    </div>`
+)
+
 
             ).join("")
 
@@ -346,6 +362,24 @@ async function loadProperties() {
 
             "No Properties Yet";
     }
+}
+async function deleteProperty(id) {
+
+    if (!confirm(
+        "Delete this property?"
+    )) {
+        return;
+    }
+
+    await window.deleteDoc(
+        window.doc(
+            window.db,
+            "properties",
+            id
+        )
+    );
+
+    setTimeout(loadProperties, 250);
 }
 function selectProperty(property) {
 
