@@ -248,14 +248,25 @@ async function saveProperty() {
 
 }
 
-function loadProperties() {
+async function loadProperties() {
 
-    let properties =
-        JSON.parse(
-            localStorage.getItem(
-                "Properties"
+    const snapshot =
+        await getDocs(
+            collection(
+                db,
+                "properties"
             )
-        ) || [];
+        );
+
+    const properties = [];
+
+    snapshot.forEach(doc => {
+
+        properties.push(
+            doc.data().address
+        );
+
+    });
 
     document.getElementById(
         "propertyList"
@@ -281,7 +292,6 @@ function loadProperties() {
         :
 
         "No Properties Yet";
-
 }
 function selectProperty(property) {
 
