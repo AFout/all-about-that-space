@@ -224,13 +224,16 @@ async function saveProperty() {
     );
     try {
 
-    await addDoc(
-        collection(db, "properties"),
-        {
-            address: address,
-            created: new Date().toISOString()
-        }
-    );
+    await window.addDoc(
+    window.collection(
+        window.db,
+        "properties"
+    ),
+    {
+        address: address,
+        created: new Date().toISOString()
+    }
+);
 
     console.log("Property saved to Firebase");
 
