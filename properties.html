@@ -294,7 +294,7 @@ async function loadProperties() {
             properties.map(
     property =>
 
-    `<div class="property">
+    `<div class="property" style="display:flex;justify-content:space-between;align-items:center;">
 
         <span
             onclick="selectProperty('${property.address}')"
@@ -304,20 +304,13 @@ async function loadProperties() {
 
         <span
             onclick="deleteProperty('${property.id}')"
-            style="
-                float:right;
-                color:red;
-                cursor:pointer;
-                font-size:20px;
-            ">
+            style="cursor:pointer;font-size:20px;color:red;">
             🗑️
         </span>
 
     </div>`
-)
 
-
-            ).join("")
+).join("")
 
             :
 
