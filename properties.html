@@ -253,50 +253,92 @@ async function saveProperty() {
 
 async function loadProperties() {
 
-    const snapshot =
-        await getDocs(
-            collection(
-                db,
-                "properties"
-            )
+    try {
+
+        const snapshot =
+            await window.getDocs(
+                window.collection(
+                    window.db,
+                    "properties"
+                )
+            );
+
+        const properties = [];
+
+        snapshot.forEach(doc => {
+
+            properties.push(
+                doc.data().address
+            );
+
+        });
+
+        console.log(properties);
+
+        document.getElementById(
+            "propertyList"
+        ).innerHTML =
+
+            properties.length
+
+            ?
+
+            properties.map(
+                property =>
+
+                `<div
+                    class="property"
+                    onclick="selectProperty('${property}')">
+
+                    🏠 ${property}
+
+                </div>`
+
+            ).join("")
+
+            :
+
+            "No Properties Yet";
+
+    } catch (error) {
+
+        console.error(
+            "Firebase load failed:",
+            error
         );
 
-    const properties = [];
+        let properties =
+            JSON.parse(
+                localStorage.getItem(
+                    "Properties"
+                )
+            ) || [];
 
-    snapshot.forEach(doc => {
+        document.getElementById(
+            "propertyList"
+        ).innerHTML =
 
-        properties.push(
-            doc.data().address
-        );
+            properties.length
 
-    });
+            ?
 
-    console.log(properties);
+            properties.map(
+                property =>
 
-    document.getElementById(
-        "propertyList"
-    ).innerHTML =
+                `<div
+                    class="property"
+                    onclick="selectProperty('${property}')">
 
-        properties.length
+                    🏠 ${property}
 
-        ?
+                </div>`
 
-        properties.map(
-            property =>
+            ).join("")
 
-            `<div
-                class="property"
-                onclick="selectProperty('${property}')">
+            :
 
-                🏠 ${property}
-
-            </div>`
-
-        ).join("")
-
-        :
-
-        "No Properties Yet";
+            "No Properties Yet";
+    }
 }
 function selectProperty(property) {
 
