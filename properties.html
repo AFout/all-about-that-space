@@ -254,13 +254,12 @@ async function saveProperty() {
 async function loadProperties() {
 
     const snapshot =
-    await window.getDocs(
-        window.collection(
-            window.db,
-            "properties"
-        )
-    );
-    console.log(snaphot);
+        await window.getDocs(
+            window.collection(
+                window.db,
+                "properties"
+            )
+        );
 
     const properties = [];
 
@@ -271,6 +270,8 @@ async function loadProperties() {
         );
 
     });
+
+    console.log(properties);
 
     document.getElementById(
         "propertyList"
