@@ -97,13 +97,16 @@ button:hover {
 </style>
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+import { initializeApp } from 
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 
 import {
   getFirestore,
   collection,
-  addDoc
-} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+  addDoc,
+  getDocs
+} from 
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
@@ -120,6 +123,7 @@ const db = getFirestore(app);
 window.db = db;
 window.collection = collection;
 window.addDoc = addDoc;
+window.getDocs = getDocs;
 
 </script>    
 
