@@ -256,9 +256,9 @@ async function loadProperties() {
     try {
 
         const snapshot =
-            await getDocs(
-                collection(
-                    db,
+            await window.getDocs(
+                window.collection(
+                    window.db,
                     "properties"
                 )
             );
