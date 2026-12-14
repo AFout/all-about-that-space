@@ -162,6 +162,42 @@ pre {
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script type="module">
+import { initializeApp } from 
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc
+} from 
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
+  authDomain: "all-about-that-space.firebaseapp.com",
+  projectId: "all-about-that-space",
+  storageBucket: "all-about-that-space.firebasestorage.app",
+  messagingSenderId: "542229287421",
+  appId: "1:542229287421:web:65e492193441f8ae6a0994"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+window.collection = collection;
+window.addDoc = addDoc;
+window.getDocs = getDocs;
+window.deleteDoc=deleteDoc;
+window.doc = doc;
+
+window.firebaseReady = true;
+console.log("Firebase Ready");
+</script>
 </head>
 <body>
 
@@ -228,19 +264,30 @@ No Saved Invoices
 </div>
 <script>
 
-function loadProperties() {
+async function loadProperties() {
 
     const searchText =
         document.getElementById(
             "invoiceSearch"
         ).value.toLowerCase();
 
-    let properties =
-        JSON.parse(
-            localStorage.getItem(
-                "Properties"
-            )
-        ) || [];
+    const snapshot =
+    await window.getDocs(
+        window.collection(
+            window.db,
+            "properties"
+        )
+    );
+
+let properties = [];
+
+snapshot.forEach(doc => {
+
+    properties.push(
+        doc.data().address
+    );
+
+});
 
     properties =
         properties.filter(
