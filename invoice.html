@@ -318,7 +318,10 @@ snapshot.forEach(doc => {
 
 }
 
-setTimeout(loadProperties, 1000);
+window.addEventListener("load", () => {
+    setTimeout(loadProperties, 2000);
+});
+
 loadInvoices();
 
 function loadInvoice(property) {
