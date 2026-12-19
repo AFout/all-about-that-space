@@ -148,89 +148,105 @@ placeholder="Enter notes, damages, maintenance issues, or other observations her
 
 <script>
 
-function saveChecklist() {
-const currentProperty =
-    localStorage.getItem(
-        "CurrentProperty"
-    );
+async function saveChecklist() {
+    const currentProperty =
+        localStorage.getItem("CurrentProperty");
 
+    if (!currentProperty) {
+        alert("Please select a property first.");
+        return false;
+    }
 
-    const checks = document.querySelectorAll(
-        "input[type='checkbox']"
-    );
+    const checks =
+        document.querySelectorAll("input[type='checkbox']");
 
     let report = "KITCHEN\n\n";
+    const checkboxStates = [];
 
-    checks.forEach((box) => {
+    checks.forEach(box => {
+        checkboxStates.push(box.checked);
 
         if (box.checked) {
-
-            report +=
-               box.parentElement.innerText +
-                ". ";
-
+            report += box.parentElement.innerText + ". ";
         }
-
     });
 
     const notes =
-        document.getElementById(
-            "kitchenNotes"
-        ).value;
+        document.getElementById("kitchenNotes").value;
 
     if (notes.trim() !== "") {
-
-        report +=
-            "\n\nNotes: " +
-            notes;
-
+        report += "\n\nNotes: " + notes;
     }
 
-    report +=
-        "\n----------------------------\n";
-const checkboxStates = [];
+    report += "\n----------------------------\n";
 
-checks.forEach((box) => {
-
-    checkboxStates.push(
-        box.checked
+    // Keep existing local saves
+    localStorage.setItem(
+        currentProperty + "_KitchenChecks",
+        JSON.stringify(checkboxStates)
     );
 
-});
-
-localStorage.setItem(
-    currentProperty +
-    "_KitchenChecks",
-    JSON.stringify(
-        checkboxStates
-    )
-);    
-localStorage.setItem(
-	currentProperty +
-        "_KitchenReport",
+    localStorage.setItem(
+        currentProperty + "_KitchenReport",
         report
     );
 
-localStorage.setItem(
-    currentProperty +
-    "_KitchenNotes",
-    notes
-);
+    localStorage.setItem(
+        currentProperty + "_KitchenNotes",
+        notes
+    );
 
     localStorage.setItem(
-	currentProperty +
-        "_KitchenComplete",
+        currentProperty + "_KitchenComplete",
         "true"
     );
 
+    // Save a separate Kitchen record for this property
+    try {
+        if (!window.db || !window.doc || !window.setDoc) {
+            throw new Error("Firebase is not ready.");
+        }
+
+        await window.setDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
+            ),
+            {
+                property: currentProperty,
+                kitchen: {
+                    report: report,
+                    notes: notes,
+                    checks: checkboxStates,
+                    complete: true,
+                    updatedAt: new Date().toISOString()
+                }
+            },
+            { merge: true }
+        );
+
+        console.log("Kitchen report saved to Firebase");
+        return true;
+
+    } catch (error) {
+        console.error("Kitchen Firebase save failed:", error);
+
+        alert(
+            "Kitchen saved on this phone, but the cloud save failed. " +
+            "Please check your connection before leaving."
+        );
+
+        return false;
+    }
 }
 
-function returnHome() {
+async function returnHome() {
+    const savedToCloud = await saveChecklist();
 
-    saveChecklist();
-
-    location.href = "index.html";
-
+    if (savedToCloud) {
+        location.href = "index.html";
+    }
 }
 window.onload = function() {
 const currentProperty =
