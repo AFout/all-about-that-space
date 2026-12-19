@@ -70,7 +70,37 @@ button {
 }
 
 </style>
+<script type="module">
 
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+
+import {
+    getFirestore,
+    doc,
+    setDoc
+} from
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
+    authDomain: "all-about-that-space.firebaseapp.com",
+    projectId: "all-about-that-space",
+    storageBucket: "all-about-that-space.firebasestorage.app",
+    messagingSenderId: "542229287421",
+    appId: "1:542229287421:web:65e492193441f8ae6a0994"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+window.doc = doc;
+window.setDoc = setDoc;
+
+console.log("Bathroom Firebase Ready");
+
+</script>
 </head>
 <body>
 
@@ -118,90 +148,111 @@ placeholder="Enter notes, damages, maintenance issues, or other observations her
 
 <script>
 
-function saveChecklist() {
+async function saveChecklist() {
 
-	const currentProperty =
-        localStorage.getItem(
-            "CurrentProperty"
-        );
+    const currentProperty =
+        localStorage.getItem("CurrentProperty");
 
-    const checks = document.querySelectorAll(
-        "input[type='checkbox']"
-    );
+    if (!currentProperty) {
+        alert("Please select a property first.");
+        return false;
+    }
+
+    const checks =
+        document.querySelectorAll("input[type='checkbox']");
 
     let report = "BATHROOM\n\n";
+    const checkboxStates = [];
 
-    checks.forEach((box) => {
+    checks.forEach(box => {
+
+        checkboxStates.push(box.checked);
 
         if (box.checked) {
-
-            report +=
-               box.parentElement.innerText +
-                ". ";
-
+            report += box.parentElement.innerText + ". ";
         }
 
     });
 
     const notes =
-        document.getElementById(
-            "bathroomNotes"
-        ).value;
+        document.getElementById("bathroomNotes").value;
 
     if (notes.trim() !== "") {
-
-        report +=
-            "\n\nNotes: " +
-            notes;
-
+        report += "\n\nNotes: " + notes;
     }
 
-    report +=
-        "\n----------------------------\n";
+    report += "\n----------------------------\n";
 
-    const checkboxStates = [];
-
-    checks.forEach((box) => {
-
-        checkboxStates.push(
-            box.checked
-        );
-
-    });
-
+    // Preserve all existing local saves
     localStorage.setItem(
-	currentProperty +
-        "_BathroomChecks",
-        JSON.stringify(
-            checkboxStates
-        )
+        currentProperty + "_BathroomChecks",
+        JSON.stringify(checkboxStates)
     );
 
     localStorage.setItem(
-	currentProperty +
-        "_BathroomReport",
+        currentProperty + "_BathroomReport",
         report
     );
 
     localStorage.setItem(
-	currentProperty+
-        "_BathroomNotes",
+        currentProperty + "_BathroomNotes",
         notes
     );
 
     localStorage.setItem(
-	currentProperty +
-        "_BathroomComplete",
+        currentProperty + "_BathroomComplete",
         "true"
     );
 
+    // Save Bathroom report to Firebase
+    try {
+
+        if (!window.db || !window.doc || !window.setDoc) {
+            throw new Error("Firebase is not ready.");
+        }
+
+        await window.setDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
+            ),
+            {
+                property: currentProperty,
+                bathroom: {
+                    report: report,
+                    notes: notes,
+                    checks: checkboxStates,
+                    complete: true,
+                    updatedAt: new Date().toISOString()
+                }
+            },
+            { merge: true }
+        );
+
+        console.log("Bathroom report saved to Firebase");
+        return true;
+
+    } catch (error) {
+
+        console.error("Bathroom Firebase save failed:", error);
+
+        alert(
+            "Bathroom saved on this phone, but the cloud save failed. " +
+            "Please check your connection before leaving."
+        );
+
+        return false;
+    }
 }
 
-function returnHome() {
+async function returnHome() {
 
-    saveChecklist();
+    const savedToCloud = await saveChecklist();
 
-    location.href = "index.html";
+    if (savedToCloud) {
+        location.href = "index.html";
+    }
 
 }
 
