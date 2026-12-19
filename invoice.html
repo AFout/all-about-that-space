@@ -172,7 +172,8 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
-  doc
+  doc,
+  getDoc
 } from 
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -194,6 +195,7 @@ window.addDoc = addDoc;
 window.getDocs = getDocs;
 window.deleteDoc=deleteDoc;
 window.doc = doc;
+window.getDoc = getDoc;
 
 window.firebaseReady = true;
 console.log("Firebase Ready");
@@ -324,7 +326,45 @@ window.addEventListener("load", () => {
 
 loadInvoices();
 
-function loadInvoice(property) {
+async function loadInvoice(property) {
+	try {
+
+    const reportRef = window.doc(
+        window.db,
+        "inspectionReports",
+        encodeURIComponent(property)
+    );
+
+    const reportSnapshot =
+        await window.getDoc(reportRef);
+
+    if (reportSnapshot.exists()) {
+
+        const data = reportSnapshot.data();
+
+        if (data.kitchen && data.kitchen.report) {
+
+            localStorage.setItem(
+                property + "_KitchenReport",
+                data.kitchen.report
+            );
+
+            console.log(
+                "Kitchen report loaded from Firebase"
+            );
+
+        }
+
+    }
+
+} catch (error) {
+
+    console.error(
+        "Kitchen report loading failed:",
+        error
+    );
+
+}
 const today = new Date();
 
 const invoiceDate =
