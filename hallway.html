@@ -78,7 +78,8 @@ import { initializeApp } from
 import {
     getFirestore,
     doc,
-    setDoc
+    setDoc,
+	getDoc
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -97,6 +98,7 @@ const db = getFirestore(app);
 window.db = db;
 window.doc = doc;
 window.setDoc = setDoc;
+window.getDoc = getDoc;
 
 console.log("Hallway Firebase Ready");
 
@@ -247,54 +249,89 @@ async function returnHome() {
     }
 
 }
-window.onload = function() {
-const currentProperty =
-        localStorage.getItem(
+window.onload = async function() {
 
-            "CurrentProperty"
-        );
+    const currentProperty =
+        localStorage.getItem("CurrentProperty");
 
-    const savedChecks =
-        JSON.parse(
-            localStorage.getItem(
-		currentProperty +
-                "_HallwayChecks"
+    if (!currentProperty) {
+        return;
+    }
+
+    const checkboxes =
+        document.querySelectorAll("input[type='checkbox']");
+
+    const notesBox =
+        document.getElementById("hallwayNotes");
+
+    const completeButton =
+        document.querySelector(".complete-btn");
+
+    completeButton.disabled = true;
+
+    try {
+
+        // Wait for Firebase initialization
+        while (!window.db || !window.doc || !window.getDoc) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        const snapshot = await window.getDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
             )
         );
 
-    if (savedChecks) {
+        if (snapshot.exists() && snapshot.data().hallway) {
 
-        const checkboxes =
-            document.querySelectorAll(
-                "input[type='checkbox']"
+            const hallway = snapshot.data().hallway;
+
+            if (Array.isArray(hallway.checks)) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = hallway.checks[index] === true;
+                });
+            }
+
+            notesBox.value = hallway.notes || "";
+
+            console.log("Hallway restored from Firebase");
+
+        } else {
+
+            // Fall back to localStorage if no cloud report exists
+            const savedChecks = JSON.parse(
+                localStorage.getItem(
+                    currentProperty + "_HallwayChecks"
+                )
             );
 
-        checkboxes.forEach(
-            (box, index) => {
-
-                box.checked =
-                    savedChecks[index];
-
+            if (savedChecks) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = savedChecks[index] === true;
+                });
             }
+
+            notesBox.value =
+                localStorage.getItem(
+                    currentProperty + "_HallwayNotes"
+                ) || "";
+        }
+
+    } catch (error) {
+
+        console.error("Hallway restore failed:", error);
+
+        alert(
+            "Hallway could not be restored. " +
+            "Please check your connection and reopen the room."
         );
 
+        return;
     }
 
-    const savedNotes =
-        localStorage.getItem(
-	currentProperty +
-            "_HallwayNotes"
-        );
-
-    if (savedNotes) {
-
-        document.getElementById(
-            "hallwayNotes"
-        ).value =
-            savedNotes;
-
-    }
-
+    completeButton.disabled = false;
 };
 
 </script>
