@@ -874,7 +874,41 @@ savedTasks.forEach(
         }
 
     }
+    if (selectedRoom && currentProperty) {
 
+        window.loadCustomRoomFromFirebase(
+            currentProperty,
+            selectedRoom
+        ).then(data => {
+
+            if (!data) return;
+
+            const taskList =
+                document.getElementById("taskList");
+
+            taskList.innerHTML = "";
+
+            (data.tasks || []).forEach((task, index) => {
+                const label = document.createElement("label");
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.checked = (data.checks || [])[index] === true;
+
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(" " + task));
+                taskList.appendChild(label);
+            });
+
+            document.getElementById("customNotes").value =
+                data.notes || "";
+
+            console.log("Custom Room loaded from Firebase");
+
+        }).catch(error => {
+            console.error("Custom Room Firebase load failed:", error);
+        });
+    }
 };
 </script>
 
