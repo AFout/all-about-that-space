@@ -191,7 +191,36 @@ function loadAccountsReceivable() {
             );
             row.appendChild(line);
         });
+const paymentLabel = document.createElement("label");
+paymentLabel.textContent = "Payment Received Date:";
+paymentLabel.style.display = "block";
+paymentLabel.style.marginTop = "15px";
 
+const paymentDate = document.createElement("input");
+paymentDate.type = "date";
+paymentDate.style.marginTop = "8px";
+
+const paidButton = document.createElement("button");
+paidButton.textContent = "Mark as Paid";
+paidButton.style.marginTop = "10px";
+paidButton.style.background = "#4CAF50";
+
+paidButton.onclick = function() {
+    if (!paymentDate.value) {
+        alert("Please enter the date payment was received.");
+        return;
+    }
+
+    alert(
+        "Payment date selected: " +
+        paymentDate.value +
+        ". Payment recording will be connected next."
+    );
+};
+
+row.appendChild(paymentLabel);
+row.appendChild(paymentDate);
+row.appendChild(paidButton);
         list.appendChild(row);
     });
 
