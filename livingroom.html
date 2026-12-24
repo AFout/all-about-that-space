@@ -78,7 +78,8 @@ import { initializeApp } from
 import {
     getFirestore,
     doc,
-    setDoc
+    setDoc,
+    getDoc
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -97,6 +98,7 @@ const db = getFirestore(app);
 window.db = db;
 window.doc = doc;
 window.setDoc = setDoc;
+window.getDoc = getDoc;
 
 console.log("Living Room Firebase Ready");
 
@@ -243,56 +245,90 @@ async function returnHome() {
     }
 
 }
-window.onload = function() {
+window.onload = async function() {
 
     const currentProperty =
-        localStorage.getItem(
-            "CurrentProperty"
-        );
+        localStorage.getItem("CurrentProperty");
 
-    const savedChecks =
-        JSON.parse(
-            localStorage.getItem(
-                currentProperty +
-                "_LivingRoomChecks"
+    if (!currentProperty) {
+        return;
+    }
+
+    const checkboxes =
+        document.querySelectorAll("input[type='checkbox']");
+
+    const notesBox =
+        document.getElementById("livingroomNotes");
+
+    const completeButton =
+        document.querySelector(".complete-btn");
+
+    completeButton.disabled = true;
+
+    try {
+
+        // Wait for Firebase initialization
+        while (!window.db || !window.doc || !window.getDoc) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        const snapshot = await window.getDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
             )
         );
 
-    if (savedChecks) {
+        if (snapshot.exists() && snapshot.data().livingroom) {
 
-        const checkboxes =
-            document.querySelectorAll(
-                "input[type='checkbox']"
+            const livingroom = snapshot.data().livingroom;
+
+            if (Array.isArray(livingroom.checks)) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = livingroom.checks[index] === true;
+                });
+            }
+
+            notesBox.value = livingroom.notes || "";
+
+            console.log("Living Room restored from Firebase");
+
+        } else {
+
+            // Fall back to localStorage if no cloud report exists
+            const savedChecks = JSON.parse(
+                localStorage.getItem(
+                    currentProperty + "_LivingRoomChecks"
+                )
             );
 
-        checkboxes.forEach(
-            (box, index) => {
-
-                box.checked =
-                    savedChecks[index];
-
+            if (savedChecks) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = savedChecks[index] === true;
+                });
             }
+
+            notesBox.value =
+                localStorage.getItem(
+                    currentProperty + "_LivingRoomNotes"
+                ) || "";
+        }
+
+    } catch (error) {
+
+        console.error("Living Room restore failed:", error);
+
+        alert(
+            "Living Room could not be restored. " +
+            "Please check your connection and reopen the room."
         );
 
+        return;
     }
 
-    const savedNotes =
-        localStorage.getItem(
-            currentProperty +
-            "_LivingRoomNotes"
-        );
-
-    if (savedNotes) {
-
-        document.getElementById(
-            "livingroomNotes"
-        ).value =
-            savedNotes;
-
-    }
-
+    completeButton.disabled = false;
 };
-
 </script>
 
 </body>
