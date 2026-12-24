@@ -354,6 +354,18 @@ async function loadInvoice(property) {
             );
 
         }
+		if (data.bathroom && data.bathroom.report) {
+
+    localStorage.setItem(
+        property + "_BathroomReport",
+        data.bathroom.report
+    );
+
+    console.log(
+        "Bathroom report loaded from Firebase"
+    );
+
+}
 
     }
 
