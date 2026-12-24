@@ -1114,7 +1114,10 @@ localStorage.setItem(
     )
 
 );
-	
+localStorage.setItem(
+    "NextInvoiceNumber",
+    String(getNextInvoiceNumber() + 1)
+);	
 
 alert(
     "Invoice Saved!"
