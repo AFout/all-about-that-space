@@ -342,6 +342,9 @@ window.loadCustomRoomsListFromFirebase = async function(currentProperty) {
 };
 
 console.log("Index Firebase Ready");
+if (typeof window.updateRoomStatus === "function") {
+    window.updateRoomStatus();
+}	
 
 </script>
 <script>
