@@ -327,78 +327,63 @@ window.addEventListener("load", () => {
 loadInvoices();
 
 async function loadInvoice(property) {
-	try {
+	    try {
 
-    const reportRef = window.doc(
-        window.db,
-        "inspectionReports",
-        encodeURIComponent(property)
-    );
+        const reportRef = window.doc(
+            window.db,
+            "inspectionReports",
+            encodeURIComponent(property)
+        );
 
-    const reportSnapshot =
-        await window.getDoc(reportRef);
+        const reportSnapshot =
+            await window.getDoc(reportRef);
 
-    if (reportSnapshot.exists()) {
+        if (reportSnapshot.exists()) {
 
-        const data = reportSnapshot.data();
+            const data = reportSnapshot.data();
 
-        if (data.kitchen && data.kitchen.report) {
+            if (data.kitchen && data.kitchen.report) {
+                localStorage.setItem(
+                    property + "_KitchenReport",
+                    data.kitchen.report
+                );
+            }
 
-            localStorage.setItem(
-                property + "_KitchenReport",
-                data.kitchen.report
-            );
+            if (data.bathroom && data.bathroom.report) {
+                localStorage.setItem(
+                    property + "_BathroomReport",
+                    data.bathroom.report
+                );
+            }
 
-            console.log(
-                "Kitchen report loaded from Firebase"
-            );
+            if (data.bedroom && data.bedroom.report) {
+                localStorage.setItem(
+                    property + "_BedroomReport",
+                    data.bedroom.report
+                );
+            }
+
+            if (data.hallway && data.hallway.report) {
+                localStorage.setItem(
+                    property + "_HallwayReport",
+                    data.hallway.report
+                );
+
+                console.log(
+                    "Hallway report loaded from Firebase"
+                );
+            }
 
         }
-		if (data.bathroom && data.bathroom.report) {
 
-    localStorage.setItem(
-        property + "_BathroomReport",
-        data.bathroom.report
-    );
+    } catch (error) {
 
-    console.log(
-        "Bathroom report loaded from Firebase"
-    );
+        console.error(
+            "Inspection report loading failed:",
+            error
+        );
 
-}
-if (data.bedroom && data.bedroom.report) {
-
-    localStorage.setItem(
-        property + "_BedroomReport",
-        data.bedroom.report
-    );
-
-    console.log(
-        "Bedroom report loaded from Firebase"
-    );
-
-}
     }
-
-} catch (error) {
-
-    console.error(
-        "Kitchen report loading failed:",
-        error
-    );
-if (data.hallway && data.hallway.report) {
-
-    localStorage.setItem(
-        property + "_HallwayReport",
-        data.hallway.report
-    );
-
-    console.log(
-        "Hallway report loaded from Firebase"
-    );
-
-}
-}
 	
 const today = new Date();
 
