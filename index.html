@@ -499,6 +499,52 @@ document.getElementById(
     :
 
     "None Yet";
+if (window.loadCustomRoomsListFromFirebase) {
+
+    window.loadCustomRoomsListFromFirebase(
+        CurrentProperty
+    ).then(rooms => {
+
+        const localNames = customRooms.map(
+            room => room.split("\n")[0].trim().toUpperCase()
+        );
+
+        rooms.forEach(room => {
+
+            if (!room || !room.name) return;
+
+            const roomName = room.name.trim();
+
+            if (localNames.includes(roomName.toUpperCase())) return;
+
+            const link = document.createElement("a");
+            link.href = "#";
+            link.textContent = roomName;
+
+            link.onclick = function(event) {
+                event.preventDefault();
+                openCustomRoom(roomName);
+            };
+
+            const list = document.getElementById("completedRoomsList");
+
+            if (list.textContent.trim() === "None Yet") {
+                list.innerHTML = "";
+            } else {
+                list.appendChild(document.createElement("br"));
+            }
+
+            list.appendChild(link);
+
+        });
+
+        console.log("Custom Room list loaded from Firebase");
+
+    }).catch(error => {
+        console.error("Firebase Custom Room list failed:", error);
+    });
+
+}
 
 
 }
