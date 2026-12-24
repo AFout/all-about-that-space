@@ -388,6 +388,15 @@ if (data.bedroom && data.bedroom.report) {
     );
 
 }
+	async function returnHome() {
+
+    const savedToCloud = await saveChecklist();
+
+    if (savedToCloud) {
+        location.href = "index.html";
+    }
+
+}
 const today = new Date();
 
 const invoiceDate =
