@@ -1192,40 +1192,103 @@ function loadInvoices() {
 }
 function openInvoice(index) {
 
-    const invoices =
+    const invoices = JSON.parse(
+        localStorage.getItem("Invoices")
+    ) || [];
 
-        JSON.parse(
-            localStorage.getItem(
-                "Invoices"
-            )
-        ) || [];
+    const invoice = invoices[index];
 
-    const invoice =
-        invoices[index];
+    if (!invoice) {
+        alert("Invoice not found.");
+        return;
+    }
 
-    document.getElementById(
-    "invoiceDetails"
-).innerHTML =
+    const escapeHTML = value =>
+        String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
 
-`
-<h2>
+    const reports = [
+        "Kitchen",
+        "Bathroom",
+        "Bedroom",
+        "Hallway",
+        "Living Room",
+        "Dining Room"
+    ];
 
-${invoice.name}
+    let rows = "";
 
-</h2>
+    (invoice.reports || []).forEach((report, i) => {
+        if (report) {
+            rows += `
+                <tr>
+                    <td>${escapeHTML(reports[i] || "Room")}</td>
+                    <td>${escapeHTML(report).replace(/\n/g, "<br>")}</td>
+                </tr>`;
+        }
+    });
 
-<h3>
+    (invoice.customRooms || []).forEach(report => {
+        rows += `
+            <tr>
+                <td>${escapeHTML(report.split("\n")[0])}</td>
+                <td>${escapeHTML(report).replace(/\n/g, "<br>")}</td>
+            </tr>`;
+    });
 
-Amount Due: $${invoice.amount || "0.00"}
+    let chargesHTML = "";
 
-</h3>
+    (invoice.charges || []).forEach(charge => {
+        chargesHTML += `
+            <tr>
+                <td>${escapeHTML(charge.description)}</td>
+                <td>$${escapeHTML(charge.amount)}</td>
+            </tr>`;
+    });
 
-<pre>
+    document.getElementById("invoiceDetails").innerHTML = `
+        <div class="invoiceHeader">
+            <img src="logo.png"
+                 style="max-width:250px;display:block;margin:auto;">
 
-${invoice.invoice}
+            <h1>ALL ABOUT THAT SPACE</h1>
+            <h3>PROPERTY SERVICES</h3>
+            <hr>
 
-</pre>
-`;
+            <h3>INVOICE</h3>
+            <p><strong>Invoice #:</strong> ${escapeHTML(invoice.invoiceNumber)}</p>
+            <p><strong>Date:</strong> ${escapeHTML(invoice.invoiceDate)}</p>
+            <p><strong>Property:</strong> ${escapeHTML(invoice.property)}</p>
+
+            <h3>Bill To</h3>
+            <p>
+                ClearSky Realty Inc.<br>
+                202 49th St. S.E.<br>
+                Canton, OH 44707
+            </p>
+        </div>
+
+        <h2>Services Completed</h2>
+        <table>
+            <tr><th>Room</th><th>Report</th></tr>
+            ${rows}
+        </table>
+
+        <h2>Charges</h2>
+        <table>
+            <tr><th>Description</th><th>Amount</th></tr>
+            ${chargesHTML}
+        </table>
+
+        <div class="amountDue">
+            AMOUNT DUE: $${escapeHTML(Number(invoice.amount || 0).toFixed(2))}
+        </div>
+    `;
 }
 function deleteInvoice(index) {
 
