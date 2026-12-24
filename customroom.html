@@ -274,7 +274,53 @@ else if (
 
 }
 }
-function saveChecklist() {
+async function saveCustomRoomToFirebase(
+    currentProperty,
+    roomName,
+    report,
+    taskNames,
+    taskStates,
+    notes
+) {
+
+    if (!window.db || !window.doc || !window.setDoc) {
+        throw new Error("Firebase is not ready.");
+    }
+
+    const roomKey =
+        encodeURIComponent(
+            roomName.trim().toUpperCase()
+        );
+
+    await window.setDoc(
+        window.doc(
+            window.db,
+            "inspectionReports",
+            encodeURIComponent(currentProperty)
+        ),
+        {
+            property: currentProperty,
+            customRooms: {
+                [roomKey\]: {
+                    name: roomName,
+                    report: report,
+                    tasks: taskNames,
+                    checks: taskStates,
+                    notes: notes,
+                    updatedAt: new Date().toISOString()
+                }
+            }
+        },
+        { merge: true }
+    );
+
+    console.log(
+        "Custom Room saved to Firebase:",
+        roomName
+    );
+}
+``
+async function saveChecklist() {
 const currentProperty =
     localStorage.getItem(
         "CurrentProperty"
@@ -409,7 +455,31 @@ currentProperty +
         customRooms
     )
 );
-    
+try {
+
+    await saveCustomRoomToFirebase(
+        currentProperty,
+        roomName,
+        report,
+        taskNames,
+        taskStates,
+        notes
+    );
+
+} catch (error) {
+
+    console.error(
+        "Custom Room Firebase save failed:",
+        error
+    );
+
+    alert(
+        "Custom Room saved on this device, " +
+        "but the cloud save failed."
+    );
+
+    return false;
+}    
 
     alert(
         roomName +
@@ -420,15 +490,14 @@ currentProperty +
 
 }
 
-function returnHome() {
+async function returnHome() {
 
-    if (saveChecklist()) {
+    const savedToCloud =
+        await saveChecklist();
 
-        location.href =
-            "index.html";
-
+    if (savedToCloud) {
+        location.href = "index.html";
     }
-
 }
 function deleteRoom() {
 
