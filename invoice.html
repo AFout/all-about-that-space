@@ -373,7 +373,18 @@ async function loadInvoice(property) {
                     "Hallway report loaded from Firebase"
                 );
             }
+			if (data.livingroom && data.livingroom.report) {
 
+    localStorage.setItem(
+        property + "_LivingRoomReport",
+        data.livingroom.report
+    );
+
+    console.log(
+        "Living Room report loaded from Firebase"
+    );
+
+}
         }
 
     } catch (error) {
