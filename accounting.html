@@ -134,6 +134,71 @@ button {
     </button>
 
 </div>
+<script>
+function loadAccountsReceivable() {
 
+    const invoices = JSON.parse(
+        localStorage.getItem("Invoices") || "[]"
+    );
+
+    const list = document.getElementById(
+        "accountsReceivableList"
+    );
+
+    const totalBox = document.getElementById(
+        "totalReceivables"
+    );
+
+    if (!Array.isArray(invoices) || invoices.length === 0) {
+        list.textContent = "No unpaid invoices yet.";
+        totalBox.textContent = "$0.00";
+        return;
+    }
+
+    let total = 0;
+
+    list.innerHTML = "";
+
+    invoices.forEach(invoice => {
+
+        const amount = Number(invoice.amount) || 0;
+        total += amount;
+
+        const row = document.createElement("div");
+
+        row.style.cssText = `
+            background:white;
+            border:1px solid #ddd;
+            border-radius:10px;
+            padding:15px;
+            margin-top:10px;
+        `;
+
+        const details = [
+            ["Invoice #", invoice.invoiceNumber],
+            ["Property", invoice.property],
+            ["Total", "$" + amount.toFixed(2)],
+            ["Status", "Unpaid"]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            line.appendChild(strong);
+            line.appendChild(
+                document.createTextNode(String(value ?? ""))
+            );
+            row.appendChild(line);
+        });
+
+        list.appendChild(row);
+    });
+
+    totalBox.textContent = "$" + total.toFixed(2);
+}
+
+loadAccountsReceivable();
+</script>
 </body>
 </html>
