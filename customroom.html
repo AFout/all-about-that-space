@@ -81,17 +81,7 @@ import {
     setDoc,
     getDoc,
     deleteField
-	window.loadCustomRoomFromFirebase = async function(currentProperty, roomName) {
-    const roomKey = encodeURIComponent(roomName.trim().toUpperCase());
-
-    const snapshot = await getDoc(
-        doc(db, "inspectionReports", encodeURIComponent(currentProperty))
-    );
-
-    if (!snapshot.exists()) return null;
-
-    return snapshot.data().customRooms?.[roomKey] ?? null;
-};
+	
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -112,6 +102,24 @@ window.doc = doc;
 window.setDoc = setDoc;
 window.getDoc = getDoc;
 window.deleteField = deleteField;
+window.loadCustomRoomFromFirebase = async function(currentProperty, roomName) {
+
+    const roomKey = encodeURIComponent(
+        roomName.trim().toUpperCase()
+    );
+
+    const snapshot = await getDoc(
+        doc(
+            db,
+            "inspectionReports",
+            encodeURIComponent(currentProperty)
+        )
+    );
+
+    if (!snapshot.exists()) return null;
+
+    return snapshot.data().customRooms?.[roomKey] ?? null;
+};
 
 console.log("Custom Room Firebase Ready");
 
