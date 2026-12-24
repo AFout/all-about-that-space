@@ -1298,8 +1298,8 @@ function openInvoice(index) {
 </button>
     `;
 }
-async function exportSavedInvoicePDF(index) {
 
+async function exportSavedInvoicePDF(index) {
     const invoices = JSON.parse(
         localStorage.getItem("Invoices")
     ) || [];
@@ -1312,45 +1312,109 @@ async function exportSavedInvoicePDF(index) {
     }
 
     if (!window.jspdf) {
-        alert("PDF library is not ready. Please refresh.");
+        alert("PDF library is not ready.");
         return;
     }
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF();
 
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const margin = 15;
-    const contentWidth = pageWidth - margin * 2;
-    let y = 18;
+    const blue = [22, 151, 201];
+    const green = [232, 245, 233];
+    const pageBottom = 277;
+    let y = 15;
+
+    function newPage() {
+        pdf.addPage();
+        y = 20;
+    }
 
     function ensureSpace(height) {
-        if (y + height > pageHeight - 18) {
-            pdf.addPage();
-            y = 20;
+        if (y + height > pageBottom) {
+            newPage();
         }
     }
 
-    function writeText(text, size = 10, bold = false) {
-        pdf.setFont("helvetica", bold ? "bold" : "normal");
-        pdf.setFontSize(size);
-        pdf.setTextColor(0, 0, 0);
+    function sectionHeader(title) {
+        ensureSpace(18);
 
-        const lines = pdf.splitTextToSize(
-            String(text ?? ""),
-            contentWidth
+        pdf.setFillColor(...blue);
+        pdf.rect(15, y, 180, 11, "F");
+
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+        pdf.text(title, 105, y + 7.5, {
+            align: "center"
+        });
+
+        pdf.setTextColor(0, 0, 0);
+        y += 16;
+    }
+
+    function tableRow(left, right) {
+        const leftLines = pdf.splitTextToSize(
+            String(left ?? ""), 30
         );
 
-        ensureSpace(lines.length * (size * 0.45) + 5);
+        const rightLines = pdf.splitTextToSize(
+            String(right ?? ""), 132
+        );
 
-        pdf.text(lines, margin, y);
-        y += lines.length * (size * 0.45) + 5;
+        const lines = Math.max(
+            leftLines.length,
+            rightLines.length
+        );
+
+        const maxLinesPerPage = 30;
+        let position = 0;
+
+        while (position < lines) {
+            if (y > pageBottom - 20) {
+                newPage();
+            }
+
+            const availableLines = Math.max(
+                1,
+                Math.floor((pageBottom - y - 8) / 5)
+            );
+
+            const count = Math.min(
+                maxLinesPerPage,
+                availableLines,
+                lines - position
+            );
+
+            const height = count * 5 + 10;
+
+            pdf.setDrawColor(190, 190, 190);
+            pdf.rect(15, y, 40, height);
+            pdf.rect(55, y, 140, height);
+
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(9);
+            pdf.setTextColor(0, 0, 0);
+
+            pdf.text(
+                leftLines.slice(position, position + count),
+                18,
+                y + 7
+            );
+
+            pdf.text(
+                rightLines.slice(position, position + count),
+                58,
+                y + 7
+            );
+
+            y += height;
+            position += count;
+        }
     }
 
     // Company logo
     const logo = new Image();
-    logo.src = "logo.png";
+    logo.src = "./logo.png";
 
     await new Promise(resolve => {
         if (logo.complete) {
@@ -1366,70 +1430,134 @@ async function exportSavedInvoicePDF(index) {
         y += 35;
     }
 
-    writeText("ALL ABOUT THAT SPACE", 16, true);
-    writeText("PROPERTY SERVICES", 12, true);
-    writeText("INVOICE", 14, true);
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(15);
+    pdf.text("ALL ABOUT THAT SPACE", 105, y, {
+        align: "center"
+    });
 
-    y += 5;
+    y += 8;
+    pdf.setFontSize(12);
+    pdf.text("PROPERTY SERVICES", 105, y, {
+        align: "center"
+    });
 
-    writeText("Invoice #: " + (invoice.invoiceNumber || ""));
-    writeText("Date: " + (invoice.invoiceDate || ""));
-    writeText("Property: " + (invoice.property || ""));
+    y += 12;
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
 
-    y += 4;
+    pdf.text(
+        "Invoice #: " + (invoice.invoiceNumber || ""),
+        15, y
+    );
 
-    writeText("BILL TO", 12, true);
-    writeText("ClearSky Realty Inc.");
-    writeText("202 49th St. S.E.");
-    writeText("Canton, OH 44707");
+    pdf.text(
+        "Date: " + (invoice.invoiceDate || ""),
+        140, y
+    );
 
-    y += 5;
+    y += 10;
 
-    writeText("SERVICES COMPLETED", 12, true);
+    const propertyLines = pdf.splitTextToSize(
+        "Property: " + (invoice.property || ""),
+        180
+    );
+
+    pdf.text(propertyLines, 15, y);
+    y += propertyLines.length * 5 + 8;
+
+    // Billing information
+    ensureSpace(42);
+
+    pdf.setFillColor(248, 248, 248);
+    pdf.setDrawColor(190, 190, 190);
+    pdf.rect(15, y, 180, 36, "FD");
+
+    pdf.setFont("helvetica", "bold");
+    pdf.text("BILL TO", 20, y + 8);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.text("ClearSky Realty Inc.", 20, y + 16);
+    pdf.text("202 49th St. S.E.", 20, y + 23);
+    pdf.text("Canton, OH 44707", 20, y + 30);
+
+    y += 44;
+
+    // Saved inspection reports
+    sectionHeader("SERVICES RENDERED");
 
     const roomNames = [
-        "Kitchen", "Bathroom", "Bedroom",
-        "Hallway", "Living Room", "Dining Room"
+        "Kitchen",
+        "Bathroom",
+        "Bedroom",
+        "Hallway",
+        "Living Room",
+        "Dining Room"
     ];
 
     (invoice.reports || []).forEach((report, i) => {
         if (report) {
-            ensureSpace(15);
-            writeText(roomNames[i] || "Room", 11, true);
-            writeText(report);
+            tableRow(roomNames[i] || "Room", report);
         }
     });
 
     (invoice.customRooms || []).forEach(report => {
-        ensureSpace(15);
-        writeText(report.split("\n")[0], 11, true);
-        writeText(report);
+        if (report) {
+            tableRow(
+                report.split("\n")[0],
+                report
+            );
+        }
     });
 
-    y += 5;
-    ensureSpace(20);
-    writeText("CHARGES", 12, true);
+    y += 8;
+
+    // Saved charges
+    sectionHeader("CHARGES");
 
     (invoice.charges || []).forEach(charge => {
-        writeText(
-            (charge.description || "") +
-            " - $" +
-            (Number(charge.amount || 0)).toFixed(2)
+        tableRow(
+            charge.description || "",
+            "$" + Number(charge.amount || 0).toFixed(2)
         );
     });
 
-    y += 5;
-    ensureSpace(20);
-    writeText(
+    y += 8;
+    ensureSpace(55);
+
+    // Amount due
+    pdf.setFillColor(...green);
+    pdf.setDrawColor(190, 190, 190);
+    pdf.rect(15, y, 180, 18, "FD");
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(15);
+    pdf.setTextColor(0, 0, 0);
+
+    pdf.text(
         "AMOUNT DUE: $" +
         Number(invoice.amount || 0).toFixed(2),
-        14,
-        true
+        105,
+        y + 12,
+        { align: "center" }
     );
 
-    y += 8;
-    writeText("Invoice Due Immediately");
-    writeText("Thank You For Your Business!");
+    y += 28;
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+
+    pdf.text("Invoice Due Immediately", 105, y, {
+        align: "center"
+    });
+
+    pdf.text(
+        "Thank You For Your Business!",
+        105,
+        y + 8,
+        { align: "center" }
+    );
 
     const filename = (
         "Invoice_" +
@@ -1439,7 +1567,8 @@ async function exportSavedInvoicePDF(index) {
     ).replace(/[^a-zA-Z0-9_-]/g, "_");
 
     pdf.save(filename + ".pdf");
-}	
+}
+	
 function deleteInvoice(index) {
 
     const confirmed =
