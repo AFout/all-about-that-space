@@ -385,6 +385,18 @@ async function loadInvoice(property) {
     );
 
 }
+	if (data.diningroom && data.diningroom.report) {
+
+    localStorage.setItem(
+        property + "_DiningRoomReport",
+        data.diningroom.report
+    );
+
+    console.log(
+        "Dining Room report loaded from Firebase"
+    );
+
+}		
         }
 
     } catch (error) {
