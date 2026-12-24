@@ -1288,6 +1288,14 @@ function openInvoice(index) {
         <div class="amountDue">
             AMOUNT DUE: $${escapeHTML(Number(invoice.amount || 0).toFixed(2))}
         </div>
+		<button
+    class="saveBtn"
+    style="margin-top:20px;"
+    onclick="exportSavedInvoicePDF(${index})">
+
+    📄 Download Saved Invoice PDF
+
+</button>
     `;
 }
 function deleteInvoice(index) {
