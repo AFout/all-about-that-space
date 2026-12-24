@@ -93,7 +93,11 @@ button:hover {
 
 }
 
-
+@media (max-width: 767px) {
+    #accountingCenterBtn {
+        display: none;
+    }
+}
 </style>
 <script type="module">
 
@@ -167,13 +171,14 @@ console.log("Firebase Ready");
         </button>
 
 <button
+id="accountingCenterBtn"
 style="
 background:#4CAF50;
-margin-top: 15px;
+margin-top:15px;
 "
-onclick="location.href='invoice.html'">
+onclick="location.href='accounting.html'">
 
-💰 Invoice Center
+💰 Accounting Center
 
 </button>
 
