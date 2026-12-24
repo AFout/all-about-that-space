@@ -341,6 +341,23 @@ async function loadInvoice(property) {
         if (reportSnapshot.exists()) {
 
             const data = reportSnapshot.data();
+			if (data.customRooms) {
+
+    const firebaseCustomRooms =
+        Object.values(data.customRooms)
+            .filter(room => room && room.report)
+            .map(room => room.report);
+
+    localStorage.setItem(
+        property + "_CustomRoomReports",
+        JSON.stringify(firebaseCustomRooms)
+    );
+
+    console.log(
+        "Custom Room reports loaded into Invoice Center:",
+        firebaseCustomRooms.length
+    );
+}
 
             if (data.kitchen && data.kitchen.report) {
                 localStorage.setItem(
