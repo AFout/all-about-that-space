@@ -366,7 +366,18 @@ async function loadInvoice(property) {
     );
 
 }
+if (data.bedroom && data.bedroom.report) {
 
+    localStorage.setItem(
+        property + "_BedroomReport",
+        data.bedroom.report
+    );
+
+    console.log(
+        "Bedroom report loaded from Firebase"
+    );
+
+}
     }
 
 } catch (error) {
