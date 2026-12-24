@@ -657,18 +657,24 @@ async function renameRoom() {
             newName
         );
 
-        await window.updateDoc(
-            propertyRef,
-            new window.FieldPath("customRooms", newKey),
-            {
-                ...oldRoom,
-                name: newRoomName.trim(),
-                report: updatedReport,
-                updatedAt: new Date().toISOString()
-            },
-            new window.FieldPath("customRooms", oldKey),
-            window.deleteField()
-        );
+        const updatedRooms = {
+    ...rooms
+};
+
+delete updatedRooms[oldKey];
+
+updatedRooms[newKey] = {
+    ...oldRoom,
+    name: newRoomName.trim(),
+    report: updatedReport,
+    updatedAt: new Date().toISOString()
+};
+
+await window.updateDoc(
+    propertyRef,
+    "customRooms",
+    updatedRooms
+);
 
         const storageKey = currentProperty + "_CustomRoomReports";
         let customRooms = JSON.parse(
