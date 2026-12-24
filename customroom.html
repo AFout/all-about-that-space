@@ -80,7 +80,9 @@ import {
     doc,
     setDoc,
     getDoc,
-    deleteField
+    deleteField,
+	updateDoc,
+	FieldPath
 	
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
@@ -102,6 +104,8 @@ window.doc = doc;
 window.setDoc = setDoc;
 window.getDoc = getDoc;
 window.deleteField = deleteField;
+window.updateDoc = updateDoc;
+window.FieldPath = FieldPath;
 window.loadCustomRoomFromFirebase = async function(currentProperty, roomName) {
 
     const roomKey = encodeURIComponent(
@@ -517,77 +521,88 @@ async function returnHome() {
         location.href = "index.html";
     }
 }
-function deleteRoom() {
+async function deleteRoom() {
 
-    const confirmed =
-        confirm(
-            "Delete this custom room?"
-        );
+    const confirmed = confirm("Delete this custom room?");
 
-    if (!confirmed) {
-
-        return;
-
-    }
+    if (!confirmed) return;
 
     const currentProperty =
-        localStorage.getItem(
-            "CurrentProperty"
-        );
+        localStorage.getItem("CurrentProperty");
 
     const roomName =
-        document.getElementById(
-            "roomName"
-        ).value.trim();
+        document.getElementById("roomName").value.trim();
+
+    if (!currentProperty || !roomName) {
+        alert("Property or room name is missing.");
+        return;
+    }
+
+    const roomKey =
+        encodeURIComponent(roomName.toUpperCase());
+
+    try {
+
+       await window.updateDoc(
+    window.doc(
+        window.db,
+        "inspectionReports",
+        encodeURIComponent(currentProperty)
+    ),
+    new window.FieldPath("customRooms", roomKey),
+    window.deleteField()
+);
+
+        console.log("Custom Room deleted from Firebase");
+
+    } catch (error) {
+
+        console.error("Firebase deletion failed:", error);
+
+        alert(
+            "Could not delete the room from Firebase. " +
+            "No local data was removed."
+        );
+
+        return;
+    }
 
     let customRooms =
         JSON.parse(
             localStorage.getItem(
-                currentProperty +
-                "_CustomRoomReports"
+                currentProperty + "_CustomRoomReports"
             )
         ) || [];
 
-    customRooms =
-        customRooms.filter(
-            room =>
-                !room.startsWith(
-                    roomName
-                )
-        );
+    customRooms = customRooms.filter(
+        room =>
+            !room.startsWith(roomName.toUpperCase())
+    );
 
     localStorage.setItem(
-        currentProperty +
-        "_CustomRoomReports",
-        JSON.stringify(
-            customRooms
-        )
+        currentProperty + "_CustomRoomReports",
+        JSON.stringify(customRooms)
+    );
+
+    const upperRoomName = roomName.toUpperCase();
+
+    localStorage.removeItem(
+        currentProperty + "_" + upperRoomName + "_Tasks"
     );
 
     localStorage.removeItem(
-        currentProperty +
-        "_" +
-        roomName +
-        "_Tasks"
+        currentProperty + "_" + upperRoomName + "_TaskStates"
     );
 
     localStorage.removeItem(
-        currentProperty +
-        "_" +
-        roomName +
-        "_TaskStates"
+        currentProperty + "_" + upperRoomName + "_Notes"
     );
 
-    localStorage.removeItem(
-        currentProperty +
-        "_" +
-        roomName +
-        "_Notes"
-    );
+    localStorage.removeItem("SelectedCustomRoom");
 
-    location.href =
-        "index.html";
+    alert("Custom Room deleted successfully!");
 
+    location.href = "index.html";
 }
 function renameRoom() {
 
