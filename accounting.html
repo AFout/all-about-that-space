@@ -125,6 +125,22 @@ button {
     </div>
 
 </div>
+   <div class="panel">
+
+    <h2 style="color:#1697C9;">
+        Paid Invoice History
+    </h2>
+
+    <p>
+        Fully paid invoices will appear here,
+        including their payment dates.
+    </p>
+
+    <div id="paidInvoiceList">
+        No paid invoices yet.
+    </div>
+
+</div>     
     </div>
 
     <button
@@ -159,10 +175,16 @@ function loadAccountsReceivable() {
 
     list.innerHTML = "";
 
-    invoices.forEach(invoice => {
+    invoices.forEach((invoice, index) => {
 
-        const amount = Number(invoice.amount) || 0;
-        total += amount;
+        invoices.forEach((invoice, index) => {
+
+    if (invoice.status === "Paid") {
+        return;
+    }
+
+    const amount = Number(invoice.amount) || 0;
+    total += amount;
 
         const row = document.createElement("div");
 
@@ -206,16 +228,108 @@ paidButton.style.marginTop = "10px";
 paidButton.style.background = "#4CAF50";
 
 paidButton.onclick = function() {
+
     if (!paymentDate.value) {
         alert("Please enter the date payment was received.");
         return;
     }
 
-    alert(
-        "Payment date selected: " +
-        paymentDate.value +
-        ". Payment recording will be connected next."
+    const confirmed = confirm(
+        "Mark invoice " + invoice.invoiceNumber +
+        " for $" + amount.toFixed(2) +
+        " as paid on " + paymentDate.value + "?"
     );
+
+    if (!confirmed) return;
+
+    const savedInvoices = JSON.parse(
+        localStorage.getItem("Invoices") || "[]"
+    );
+
+    if (!savedInvoices[index]) {
+        alert("Invoice not found.");
+        return;
+    }
+
+    if (savedInvoices[index].status === "Paid") {
+        alert("This invoice is already marked paid.");
+        return;
+    }
+
+    savedInvoices[index].status = "Paid";
+    savedInvoices[index].paymentDate = paymentDate.value;
+    savedInvoices[index].dateEntered = new Date().toISOString();
+
+    localStorage.setItem(
+        "Invoices",
+        JSON.stringify(savedInvoices)
+    );
+
+    alert("Payment recorded successfully!");
+
+
+loadAccountsReceivable();
+loadPaidInvoiceHistory();
+function loadPaidInvoiceHistory() {
+
+    const invoices = JSON.parse(
+        localStorage.getItem("Invoices") || "[]"
+    );
+
+    const list = document.getElementById("paidInvoiceList");
+
+    if (!list) return;
+
+    const paidInvoices = invoices.filter(
+        invoice => invoice.status === "Paid"
+    );
+
+    list.innerHTML = "";
+
+    if (paidInvoices.length === 0) {
+        list.textContent = "No paid invoices yet.";
+        return;
+    }
+
+    paidInvoices.forEach(invoice => {
+
+        const row = document.createElement("div");
+
+        row.style.cssText = `
+            background:white;
+            border:1px solid #ddd;
+            border-radius:10px;
+            padding:15px;
+            margin-top:10px;
+            text-align:left;
+        `;
+
+        const details = [
+            ["Invoice #", invoice.invoiceNumber],
+            ["Property", invoice.property],
+            ["Amount Paid", "$" + Number(invoice.amount || 0).toFixed(2)],
+            ["Payment Received", invoice.paymentDate],
+            ["Date Entered", invoice.dateEntered
+                ? new Date(invoice.dateEntered).toLocaleDateString()
+                : ""]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            line.appendChild(strong);
+            line.appendChild(
+                document.createTextNode(String(value ?? ""))
+            );
+            row.appendChild(line);
+        });
+
+        list.appendChild(row);
+    });
+}
+    loadAccountsReceivable();
+
 };
 
 row.appendChild(paymentLabel);
@@ -228,6 +342,7 @@ row.appendChild(paidButton);
 }
 
 loadAccountsReceivable();
+loadPaidInvoiceHistory();
 </script>
 </body>
 </html>
