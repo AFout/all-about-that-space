@@ -325,7 +325,18 @@ window.addEventListener("load", () => {
 });
 
 loadInvoices();
+function getNextInvoiceNumber() {
 
+    let nextNumber = Number(
+        localStorage.getItem("NextInvoiceNumber")
+    );
+
+    if (!nextNumber || nextNumber < 100) {
+        nextNumber = 100;
+    }
+
+    return nextNumber;
+}
 async function loadInvoice(property) {
 	    try {
 
@@ -645,7 +656,8 @@ Canton, OH 44707
 <input
     type="text"
     id="invoiceNumber"
-    placeholder="Enter Invoice Number">
+    value="${getNextInvoiceNumber()}"
+    readonly>
 
 <h3>Charges</h3>
 
