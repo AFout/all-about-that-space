@@ -70,7 +70,35 @@ button {
 }
 
 </style>
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 
+import {
+    getFirestore,
+    doc,
+    setDoc
+} from
+"https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
+    authDomain: "all-about-that-space.firebaseapp.com",
+    projectId: "all-about-that-space",
+    storageBucket: "all-about-that-space.firebasestorage.app",
+    messagingSenderId: "542229287421",
+    appId: "1:542229287421:web:65e492193441f8ae6a0994"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+window.doc = doc;
+window.setDoc = setDoc;
+
+console.log("Bedroom Firebase Ready");
+</script>
 </head>
 <body>
 
@@ -180,14 +208,105 @@ const currentProperty =
         "true"
     );
 
+}async function saveChecklist() {
+    const currentProperty =
+        localStorage.getItem("CurrentProperty");
+
+    if (!currentProperty) {
+        alert("Please select a property first.");
+        return false;
+    }
+
+    const checks =
+        document.querySelectorAll("input[type='checkbox']");
+
+    let report = "BEDROOM\n\n";
+    const checkboxStates = [];
+
+    checks.forEach(box => {
+        checkboxStates.push(box.checked);
+
+        if (box.checked) {
+            report += box.parentElement.innerText + ". ";
+        }
+    });
+
+    const notes =
+        document.getElementById("bedroomNotes").value;
+
+    if (notes.trim() !== "") {
+        report += "\n\nNotes: " + notes;
+    }
+
+    report += "\n----------------------------\n";
+
+    // Preserve existing local saves
+    localStorage.setItem(
+        currentProperty + "_BedroomChecks",
+        JSON.stringify(checkboxStates)
+    );
+
+    localStorage.setItem(
+        currentProperty + "_BedroomReport",
+        report
+    );
+
+    localStorage.setItem(
+        currentProperty + "_BedroomNotes",
+        notes
+    );
+
+    localStorage.setItem(
+        currentProperty + "_BedroomComplete",
+        "true"
+    );
+
+    // Save Bedroom to Firebase
+    try {
+        if (!window.db || !window.doc || !window.setDoc) {
+            throw new Error("Firebase is not ready.");
+        }
+
+        await window.setDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
+            ),
+            {
+                property: currentProperty,
+                bedroom: {
+                    report: report,
+                    notes: notes,
+                    checks: checkboxStates,
+                    complete: true,
+                    updatedAt: new Date().toISOString()
+                }
+            },
+            { merge: true }
+        );
+
+        console.log("Bedroom report saved to Firebase");
+        return true;
+
+    } catch (error) {
+        console.error("Bedroom Firebase save failed:", error);
+
+        alert(
+            "Bedroom saved on this phone, but the cloud save failed. " +
+            "Please check your connection before leaving."
+        );
+
+        return false;
+    }
 }
 
-function returnHome() {
+async function returnHome() {
+    const savedToCloud = await saveChecklist();
 
-    saveChecklist();
-
-    location.href = "index.html";
-
+    if (savedToCloud) {
+        location.href = "index.html";
+    }
 }
 
 window.onload = function() {
