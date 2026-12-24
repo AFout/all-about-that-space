@@ -77,7 +77,8 @@ import { initializeApp } from
 import {
     getFirestore,
     doc,
-    setDoc
+    setDoc,
+	getDoc
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -96,6 +97,7 @@ const db = getFirestore(app);
 window.db = db;
 window.doc = doc;
 window.setDoc = setDoc;
+window.getDoc = getDoc;
 
 console.log("Bedroom Firebase Ready");
 </script>
@@ -309,54 +311,89 @@ async function returnHome() {
     }
 }
 
-window.onload = function() {
+window.onload = async function() {
 
     const currentProperty =
-        localStorage.getItem(
-            "CurrentProperty"
-        );
+        localStorage.getItem("CurrentProperty");
 
-    const savedChecks =
-        JSON.parse(
-            localStorage.getItem(
-                currentProperty +
-                "_BedroomChecks"
+    if (!currentProperty) {
+        return;
+    }
+
+    const checkboxes =
+        document.querySelectorAll("input[type='checkbox']");
+
+    const notesBox =
+        document.getElementById("bedroomNotes");
+
+    const completeButton =
+        document.querySelector(".complete-btn");
+
+    completeButton.disabled = true;
+
+    try {
+
+        // Wait for Firebase initialization
+        while (!window.db || !window.doc || !window.getDoc) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        const snapshot = await window.getDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
             )
         );
 
-    if (savedChecks) {
+        if (snapshot.exists() && snapshot.data().bedroom) {
 
-        const checkboxes =
-            document.querySelectorAll(
-                "input[type='checkbox']"
+            const bedroom = snapshot.data().bedroom;
+
+            if (Array.isArray(bedroom.checks)) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = bedroom.checks[index] === true;
+                });
+            }
+
+            notesBox.value = bedroom.notes || "";
+
+            console.log("Bedroom restored from Firebase");
+
+        } else {
+
+            // Fall back to localStorage if no cloud report exists
+            const savedChecks = JSON.parse(
+                localStorage.getItem(
+                    currentProperty + "_BedroomChecks"
+                )
             );
 
-        checkboxes.forEach(
-            (box, index) => {
-
-                box.checked =
-                    savedChecks[index];
-
+            if (savedChecks) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = savedChecks[index] === true;
+                });
             }
+
+            notesBox.value =
+                localStorage.getItem(
+                    currentProperty + "_BedroomNotes"
+                ) || "";
+        }
+
+    } catch (error) {
+
+        console.error("Bedroom restore failed:", error);
+
+        alert(
+            "Bedroom could not be restored. " +
+            "Please check your connection and reopen the room."
         );
 
+        return;
     }
 
-    const savedNotes =
-        localStorage.getItem(
-            currentProperty +
-            "_BedroomNotes"
-        );
-
-    if (savedNotes) {
-
-        document.getElementById(
-            "bedroomNotes"
-        ).value =
-            savedNotes;
-
-    }
-
+    completeButton.disabled = false;
 };
 </script>
           
