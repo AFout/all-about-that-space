@@ -78,7 +78,8 @@ import { initializeApp } from
 import {
     getFirestore,
     doc,
-    setDoc
+    setDoc,
+    getDoc
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -97,6 +98,7 @@ const db = getFirestore(app);
 window.db = db;
 window.doc = doc;
 window.setDoc = setDoc;
+window.getDoc = getDoc;
 
 console.log("Kitchen Firebase Ready");
 </script>
@@ -248,54 +250,85 @@ async function returnHome() {
         location.href = "index.html";
     }
 }
-window.onload = function() {
-const currentProperty =
-    localStorage.getItem(
-        "CurrentProperty"
-    );
-    const savedChecks =
-        JSON.parse(
-           localStorage.getItem(
-    currentProperty +
-    "_KitchenChecks"
-)
+window.onload = async function() {
+
+    const currentProperty =
+        localStorage.getItem("CurrentProperty");
+
+    if (!currentProperty) {
+        return;
+    }
+
+    const checkboxes =
+        document.querySelectorAll("input[type='checkbox']");
+
+    const notesBox =
+        document.getElementById("kitchenNotes");
+
+    // Prevent saving before cloud restoration finishes
+    const completeButton =
+        document.querySelector(".complete-btn");
+
+    completeButton.disabled = true;
+
+    try {
+        // Wait for Firebase module initialization
+        while (!window.db || !window.doc || !window.getDoc) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        const snapshot = await window.getDoc(
+            window.doc(
+                window.db,
+                "inspectionReports",
+                encodeURIComponent(currentProperty)
+            )
         );
 
-    if (savedChecks) {
+        if (snapshot.exists() && snapshot.data().kitchen) {
 
-        const checkboxes =
-            document.querySelectorAll(
-                "input[type='checkbox']"
+            const kitchen = snapshot.data().kitchen;
+
+            if (Array.isArray(kitchen.checks)) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = kitchen.checks[index] === true;
+                });
+            }
+
+            notesBox.value = kitchen.notes || "";
+
+            console.log("Kitchen restored from Firebase");
+
+        } else {
+            // No cloud report, use local backup
+            const savedChecks = JSON.parse(
+                localStorage.getItem(
+                    currentProperty + "_KitchenChecks"
+                )
             );
 
-        checkboxes.forEach(
-            (box, index) => {
-
-                box.checked =
-                    savedChecks[
-                        index
-                    ];
-
+            if (savedChecks) {
+                checkboxes.forEach((box, index) => {
+                    box.checked = savedChecks[index] === true;
+                });
             }
-        );
+
+            notesBox.value =
+                localStorage.getItem(
+                    currentProperty + "_KitchenNotes"
+                ) || "";
+        }
+
+    } catch (error) {
+
+        console.error("Kitchen restore failed:", error);
+        alert("Could not load Kitchen from Firebase. Check your connection before saving.");
+
+    } finally {
+
+        completeButton.disabled = false;
 
     }
-
-    const savedNotes =
-       localStorage.getItem(
-    currentProperty +
-    "_KitchenNotes"
-);
-
-    if (savedNotes) {
-
-        document.getElementById(
-            "kitchenNotes"
-        ).value =
-            savedNotes;
-
-    }
-
 };
 
 </script>
