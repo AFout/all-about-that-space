@@ -386,17 +386,20 @@ if (data.bedroom && data.bedroom.report) {
         "Kitchen report loading failed:",
         error
     );
+if (data.hallway && data.hallway.report) {
+
+    localStorage.setItem(
+        property + "_HallwayReport",
+        data.hallway.report
+    );
+
+    console.log(
+        "Hallway report loaded from Firebase"
+    );
 
 }
-	async function returnHome() {
-
-    const savedToCloud = await saveChecklist();
-
-    if (savedToCloud) {
-        location.href = "index.html";
-    }
-
 }
+	
 const today = new Date();
 
 const invoiceDate =
