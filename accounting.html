@@ -509,21 +509,62 @@ function loadPaidInvoiceHistory() {
     );
 
     const list = document.getElementById("paidInvoiceList");
+    const yearSelect = document.getElementById("paidFilterYear");
+    const monthSelect = document.getElementById("paidFilterMonth");
 
-    if (!list) return;
+    if (!list || !yearSelect || !monthSelect) return;
 
     const paidInvoices = invoices.filter(
         invoice => invoice.status === "Paid"
     );
 
+    const years = new Set([
+        new Date().getFullYear(),
+        ...paidInvoices
+            .filter(invoice => invoice.paymentDate)
+            .map(invoice => Number(invoice.paymentDate.split("-")[0]))
+    ]);
+
+    const previousYear = yearSelect.value || "all";
+
+    yearSelect.innerHTML = '<option value="all">All Years</option>';
+
+    [...years].sort((a, b) => b - a).forEach(year => {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+    });
+
+    yearSelect.value = [...yearSelect.options].some(
+        option => option.value === previousYear
+    ) ? previousYear : "all";
+
+    const selectedYear = yearSelect.value;
+    const selectedMonth = monthSelect.value;
+
+    const filteredInvoices = paidInvoices.filter(invoice => {
+
+        if (!invoice.paymentDate) return false;
+
+        const parts = invoice.paymentDate.split("-");
+        const year = parts[0];
+        const month = String(Number(parts[1]) - 1);
+
+        return (
+            (selectedYear === "all" || selectedYear === year) &&
+            (selectedMonth === "all" || selectedMonth === month)
+        );
+    });
+
     list.innerHTML = "";
 
-    if (paidInvoices.length === 0) {
-        list.textContent = "No paid invoices yet.";
+    if (filteredInvoices.length === 0) {
+        list.textContent = "No paid invoices for the selected period.";
         return;
     }
 
-    paidInvoices.forEach(invoice => {
+    filteredInvoices.forEach(invoice => {
 
         const row = document.createElement("div");
 
@@ -560,6 +601,11 @@ function loadPaidInvoiceHistory() {
         list.appendChild(row);
     });
 }
+    document.getElementById("paidFilterYear")
+    .addEventListener("change", loadPaidInvoiceHistory);
+
+document.getElementById("paidFilterMonth")
+    .addEventListener("change", loadPaidInvoiceHistory);
 loadAccountsReceivable();
 loadPaidInvoiceHistory();
 function saveExpense() {
