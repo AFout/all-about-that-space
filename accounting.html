@@ -175,9 +175,7 @@ function loadAccountsReceivable() {
 
     list.innerHTML = "";
 
-    invoices.forEach((invoice, index) => {
-
-        invoices.forEach((invoice, index) => {
+  invoices.forEach((invoice, index) => {
 
     if (invoice.status === "Paid") {
         return;
@@ -270,6 +268,18 @@ paidButton.onclick = function() {
 
 loadAccountsReceivable();
 loadPaidInvoiceHistory();
+
+};
+
+
+row.appendChild(paymentLabel);
+row.appendChild(paymentDate);
+row.appendChild(paidButton);
+        list.appendChild(row);
+    });
+
+    totalBox.textContent = "$" + total.toFixed(2);
+}
 function loadPaidInvoiceHistory() {
 
     const invoices = JSON.parse(
@@ -328,19 +338,6 @@ function loadPaidInvoiceHistory() {
         list.appendChild(row);
     });
 }
-    loadAccountsReceivable();
-
-};
-
-row.appendChild(paymentLabel);
-row.appendChild(paymentDate);
-row.appendChild(paidButton);
-        list.appendChild(row);
-    });
-
-    totalBox.textContent = "$" + total.toFixed(2);
-}
-
 loadAccountsReceivable();
 loadPaidInvoiceHistory();
 </script>
