@@ -140,10 +140,10 @@ import { initializeApp } from
 import {
     getFirestore,
     collection,
-    getDocs
+    getDocs,
+    addDoc
 } from
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
-
 const firebaseConfig = {
     apiKey: "AIzaSyD3XweJZ5Qtgx0X9AM9OPp8RDs0dvedR_Q",
     authDomain: "all-about-that-space.firebaseapp.com",
@@ -155,6 +155,17 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+window.saveMileageTripToFirebase = async function(trip) {
+
+    const result = await addDoc(
+        collection(db, "mileageTrips"),
+        trip
+    );
+
+    console.log("Mileage trip saved to Firebase:", result.id);
+
+    return result.id;
+};
 
 async function loadMileageProperties() {
 
@@ -217,8 +228,84 @@ document.getElementById("endMiles")
     .addEventListener("input", calculateMiles);
 
 document.getElementById("saveTripBtn")
-    .addEventListener("click", function() {
-        alert("Mileage saving will be connected next.");
+    .addEventListener("click", async function() {
+
+        const cleaner =
+            document.getElementById("cleaner").value;
+
+        const property =
+            document.getElementById("property").value;
+
+        const date =
+            document.getElementById("tripDate").value;
+
+        const purpose =
+            document.getElementById("purpose").value;
+
+        const startText =
+            document.getElementById("startMiles").value;
+
+        const endText =
+            document.getElementById("endMiles").value;
+
+        const notes =
+            document.getElementById("tripNotes").value.trim();
+
+        const start = Number(startText);
+        const end = Number(endText);
+
+        if (!cleaner || !property || !date || !purpose ||
+            startText === "" || endText === "" ||
+            !Number.isFinite(start) || !Number.isFinite(end) ||
+            start < 0 || end < start) {
+
+            alert("Please complete all required fields with valid odometer readings.");
+            return;
+        }
+
+        if (typeof window.saveMileageTripToFirebase !== "function") {
+            alert("Firebase is not ready. Please refresh and try again.");
+            return;
+        }
+
+        const trip = {
+            cleaner: cleaner,
+            property: property,
+            date: date,
+            purpose: purpose,
+            startOdometer: start,
+            endOdometer: end,
+            miles: Number((end - start).toFixed(1)),
+            notes: notes,
+            createdAt: new Date().toISOString()
+        };
+
+        const button = this;
+        button.disabled = true;
+        button.textContent = "Saving Mileage...";
+
+        try {
+
+            await window.saveMileageTripToFirebase(trip);
+
+            alert("Mileage entry saved successfully!");
+
+            document.getElementById("startMiles").value = "";
+            document.getElementById("endMiles").value = "";
+            document.getElementById("tripNotes").value = "";
+            document.getElementById("totalMiles").textContent = "0.0";
+
+        } catch (error) {
+
+            console.error("Mileage save failed:", error);
+            alert("Mileage could not be saved. Please try again.");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Save Mileage Entry";
+
+        }
     });
 
 document.getElementById("tripDate").value =
