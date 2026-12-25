@@ -1290,6 +1290,107 @@ async function restoreAccountingData() {
 
 document.getElementById("restoreAccountingBtn")
     .addEventListener("click", restoreAccountingData);
+async function generateMileageReport() {
+
+    const results = document.getElementById("mileageReportResults");
+    const button = document.getElementById("generateMileageReportBtn");
+
+    if (typeof window.loadMileageTripsFromFirebase !== "function") {
+        results.textContent = "Mileage Firebase is not ready. Refresh and try again.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Loading Mileage...";
+
+    try {
+        const trips = await window.loadMileageTripsFromFirebase();
+
+        const yearSelect = document.getElementById("mileageReportYear");
+        const monthSelect = document.getElementById("mileageReportMonth");
+        const cleanerSelect = document.getElementById("mileageReportCleaner");
+        const propertySelect = document.getElementById("mileageReportProperty");
+
+        const previousYear = yearSelect.value || "all";
+        const previousProperty = propertySelect.value || "all";
+
+        const years = new Set([
+            new Date().getFullYear(),
+            ...trips.filter(t => t.date).map(t => Number(t.date.split("-")[0]))
+        ]);
+
+        yearSelect.innerHTML = '<option value="all">All Years</option>';
+
+        [...years].sort((a, b) => b - a).forEach(year => {
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = year;
+            yearSelect.appendChild(option);
+        });
+
+        yearSelect.value = [...yearSelect.options].some(
+            option => option.value === previousYear
+        ) ? previousYear : "all";
+
+        const properties = [...new Set(
+            trips.map(t => t.property).filter(Boolean)
+        )].sort();
+
+        propertySelect.innerHTML =
+            '<option value="all">All Properties and Business Trips</option>';
+
+        properties.forEach(property => {
+            const option = document.createElement("option");
+            option.value = property;
+            option.textContent = property;
+            propertySelect.appendChild(option);
+        });
+
+        propertySelect.value = [...propertySelect.options].some(
+            option => option.value === previousProperty
+        ) ? previousProperty : "all";
+
+        const selectedYear = yearSelect.value;
+        const selectedMonth = monthSelect.value;
+        const selectedCleaner = cleanerSelect.value;
+        const selectedProperty = propertySelect.value;
+
+        const filtered = trips.filter(trip => {
+            if (!trip.date) return false;
+
+            const parts = trip.date.split("-");
+            const year = parts[0];
+            const month = String(Number(parts[1]) - 1);
+
+            return (
+                (selectedYear === "all" || selectedYear === year) &&
+                (selectedMonth === "all" || selectedMonth === month) &&
+                (selectedCleaner === "all" || selectedCleaner === trip.cleaner) &&
+                (selectedProperty === "all" || selectedProperty === trip.property)
+            );
+        });
+
+        results.innerHTML = "";
+
+        let totalMiles = 0;
+
+        filtered.forEach(trip => {
+            const miles = Number(trip.miles) || 0;
+            totalMiles += miles;
+
+            const row = document.createElement("div");
+            row.style.cssText =
+                "background:#f4f7fa;border:1px solid #ddd;" +
+                "border-radius:10px;padding:15px;margin-top:10px;";
+
+            const details = [
+                ["Date", trip.date],
+                ["Cleaner", trip.cleaner],
+                ["Property", trip.property],
+                ["Purpose", trip.purpose],
+                ["Starting Odometer", trip.startOdometer],
+                ["Ending Odometer", trip.endOdometer],
+                ["Miles
 function showAccountingSection() {
 
     const selected =
