@@ -63,6 +63,11 @@ button {
     color: white;
 }
 </style>
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+</head>
 </head>
 
 <body>
@@ -237,6 +242,13 @@ button {
         type="button">
         Generate Financial Report
     </button>
+    <button
+    class="invoiceBtn"
+    id="downloadReportPdfBtn"
+    type="button"
+    style="margin-top:10px;">
+    📄 Download Report PDF
+</button>
 
     <div id="financialReportResults"
          style="margin-top:20px;text-align:left;">
@@ -704,7 +716,199 @@ function generateFinancialReport() {
         </div>
     `;
 }
+async function downloadFinancialReportPDF() {
 
+    if (!window.jspdf) {
+        alert("PDF library is not ready. Please refresh.");
+        return;
+    }
+
+    const year = Number(
+        document.getElementById("reportYear").value
+    );
+
+    const month = Number(
+        document.getElementById("reportMonth").value
+    );
+
+    const invoices = JSON.parse(
+        localStorage.getItem("Invoices") || "[]"
+    );
+
+    const expenses = JSON.parse(
+        localStorage.getItem("BusinessExpenses") || "[]"
+    );
+
+    let monthlyRevenue = 0;
+    let monthlyExpenses = 0;
+    let yearlyRevenue = 0;
+    let yearlyExpenses = 0;
+
+    invoices.forEach(invoice => {
+
+        if (invoice.status !== "Paid" ||
+            !invoice.paymentDate) return;
+
+        const parts = invoice.paymentDate.split("-");
+        const paymentYear = Number(parts[0]);
+        const paymentMonth = Number(parts[1]) - 1;
+        const amount = Number(invoice.amount) || 0;
+
+        if (paymentYear === year) {
+            yearlyRevenue += amount;
+
+            if (paymentMonth === month) {
+                monthlyRevenue += amount;
+            }
+        }
+    });
+
+    expenses.forEach(expense => {
+
+        if (!expense.date) return;
+
+        const parts = expense.date.split("-");
+        const expenseYear = Number(parts[0]);
+        const expenseMonth = Number(parts[1]) - 1;
+        const amount = Number(expense.amount) || 0;
+
+        if (expenseYear === year) {
+            yearlyExpenses += amount;
+
+            if (expenseMonth === month) {
+                monthlyExpenses += amount;
+            }
+        }
+    });
+
+    const money = value => "$" + value.toFixed(2);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+
+    let y = 15;
+
+    const logo = new Image();
+    logo.src = "./logo.png";
+
+    await new Promise(resolve => {
+        if (logo.complete) {
+            resolve();
+        } else {
+            logo.onload = resolve;
+            logo.onerror = resolve;
+        }
+    });
+
+    if (logo.naturalWidth > 0) {
+        pdf.addImage(logo, "PNG", 70, y, 70, 28);
+        y += 38;
+    }
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+
+    pdf.text("ALL ABOUT THAT SPACE", 105, y, {
+        align: "center"
+    });
+
+    y += 9;
+    pdf.setFontSize(12);
+
+    pdf.text("PROPERTY SERVICES", 105, y, {
+        align: "center"
+    });
+
+    y += 15;
+
+    pdf.setFontSize(14);
+    pdf.text(
+        monthNames[month] + " " + year +
+        " Financial Report",
+        105, y,
+        { align: "center" }
+    );
+
+    y += 15;
+
+    function sectionHeader(title) {
+
+        pdf.setFillColor(22, 151, 201);
+        pdf.rect(15, y, 180, 12, "F");
+
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+
+        pdf.text(title, 105, y + 8, {
+            align: "center"
+        });
+
+        pdf.setTextColor(0, 0, 0);
+        y += 17;
+    }
+
+    function reportRow(label, amount) {
+
+        pdf.setDrawColor(190, 190, 190);
+        pdf.rect(15, y, 120, 12);
+        pdf.rect(135, y, 60, 12);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(11);
+
+        pdf.text(label, 20, y + 8);
+        pdf.text(money(amount), 190, y + 8, {
+            align: "right"
+        });
+
+        y += 12;
+    }
+
+    sectionHeader("MONTHLY SUMMARY");
+
+    reportRow("Revenue Received", monthlyRevenue);
+    reportRow("Expenses Paid", monthlyExpenses);
+    reportRow(
+        "Net Cash Surplus",
+        monthlyRevenue - monthlyExpenses
+    );
+
+    y += 15;
+
+    sectionHeader("YEARLY SUMMARY");
+
+    reportRow("Revenue Received", yearlyRevenue);
+    reportRow("Expenses Paid", yearlyExpenses);
+    reportRow(
+        "Net Cash Surplus",
+        yearlyRevenue - yearlyExpenses
+    );
+
+    y += 15;
+
+    pdf.setFont("helvetica", "italic");
+    pdf.setFontSize(9);
+
+    pdf.text(
+        "Cash received minus expenses paid.",
+        105, y,
+        { align: "center" }
+    );
+
+    pdf.text(
+        "Prepared from Accounting Center records.",
+        105, y + 6,
+        { align: "center" }
+    );
+
+    pdf.save(
+        "Financial_Report_" +
+        year + "_" +
+        String(month + 1).padStart(2, "0") +
+        ".pdf"
+    );
+}
 document.getElementById("generateReportBtn")
     .addEventListener("click", generateFinancialReport);
 
@@ -748,7 +952,10 @@ function downloadAccountingBackup() {
     document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
+    
 }
+document.getElementById("downloadReportPdfBtn")
+    .addEventListener("click", downloadFinancialReportPDF);
 
 document.getElementById("backupAccountingBtn")
     .addEventListener("click", downloadAccountingBackup);
