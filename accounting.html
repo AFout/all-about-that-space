@@ -1390,7 +1390,45 @@ async function generateMileageReport() {
                 ["Purpose", trip.purpose],
                 ["Starting Odometer", trip.startOdometer],
                 ["Ending Odometer", trip.endOdometer],
-                ["Miles
+                ["Miles", miles.toFixed(1)],
+                ["Notes", trip.notes || ""]
+            ];
+
+            details.forEach(([label, value]) => {
+                const line = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                line.appendChild(strong);
+                line.appendChild(
+                    document.createTextNode(String(value ?? ""))
+                );
+
+                row.appendChild(line);
+            });
+
+            results.appendChild(row);
+        });
+
+        if (filtered.length === 0) {
+            results.textContent = "No mileage trips for the selected filters.";
+        }
+
+        const total = document.createElement("h3");
+        total.textContent = "Total Miles: " + totalMiles.toFixed(1);
+        results.appendChild(total);
+
+    } catch (error) {
+        console.error("Mileage report failed:", error);
+        results.textContent = "Could not load mileage records from Firebase.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Generate Mileage Report";
+    }
+}
+
+document.getElementById("generateMileageReportBtn")
+    .addEventListener("click", generateMileageReport);
 function showAccountingSection() {
 
     const selected =
