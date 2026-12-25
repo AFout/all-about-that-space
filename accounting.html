@@ -543,6 +543,134 @@ document.getElementById("saveExpenseBtn")
     .addEventListener("click", saveExpense);
 
 loadExpenses();
+const monthNames = [
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "September", "October", "November", "December"
+];
+
+function initializeFinancialReports() {
+    const yearSelect = document.getElementById("reportYear");
+    const monthSelect = document.getElementById("reportMonth");
+
+    const currentYear = new Date().getFullYear();
+
+    for (let year = currentYear - 2; year <= currentYear + 2; year++) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+    }
+
+    yearSelect.value = currentYear;
+    monthSelect.value = new Date().getMonth();
+}
+
+function generateFinancialReport() {
+
+    const year = Number(
+        document.getElementById("reportYear").value
+    );
+
+    const month = Number(
+        document.getElementById("reportMonth").value
+    );
+
+    const invoices = JSON.parse(
+        localStorage.getItem("Invoices") || "[]"
+    );
+
+    const expenses = JSON.parse(
+        localStorage.getItem("BusinessExpenses") || "[]"
+    );
+
+    let monthlyRevenue = 0;
+    let monthlyExpenses = 0;
+    let yearlyRevenue = 0;
+    let yearlyExpenses = 0;
+
+    invoices.forEach(invoice => {
+        if (invoice.status !== "Paid" || !invoice.paymentDate) return;
+
+        const parts = invoice.paymentDate.split("-");
+        const paymentYear = Number(parts[0]);
+        const paymentMonth = Number(parts[1]) - 1;
+        const amount = Number(invoice.amount) || 0;
+
+        if (paymentYear === year) {
+            yearlyRevenue += amount;
+
+            if (paymentMonth === month) {
+                monthlyRevenue += amount;
+            }
+        }
+    });
+
+    expenses.forEach(expense => {
+        if (!expense.date) return;
+
+        const parts = expense.date.split("-");
+        const expenseYear = Number(parts[0]);
+        const expenseMonth = Number(parts[1]) - 1;
+        const amount = Number(expense.amount) || 0;
+
+        if (expenseYear === year) {
+            yearlyExpenses += amount;
+
+            if (expenseMonth === month) {
+                monthlyExpenses += amount;
+            }
+        }
+    });
+
+    const monthlyNet = monthlyRevenue - monthlyExpenses;
+    const yearlyNet = yearlyRevenue - yearlyExpenses;
+
+    const money = value => "$" + value.toFixed(2);
+
+    document.getElementById("financialReportResults").innerHTML = `
+        <div style="
+            background:white;
+            border:1px solid #ddd;
+            border-radius:12px;
+            padding:20px;
+        ">
+
+            <div style="text-align:center;">
+                <img src="logo.png"
+                     alt="All About That Space Logo"
+                     style="max-width:180px;width:100%;">
+
+                <h2 style="color:#1697C9;">
+                    ALL ABOUT THAT SPACE
+                </h2>
+
+                <h3>PROPERTY SERVICES</h3>
+
+                <h3>${monthNames[month]} ${year} Financial Report</h3>
+            </div>
+
+            <hr>
+
+            <h3>Monthly Summary</h3>
+            <p>Revenue Received: ${money(monthlyRevenue)}</p>
+            <p>Expenses Paid: ${money(monthlyExpenses)}</p>
+            <p><strong>Net Cash Surplus: ${money(monthlyNet)}</strong></p>
+
+            <hr>
+
+            <h3>Yearly Summary: ${year}</h3>
+            <p>Revenue Received: ${money(yearlyRevenue)}</p>
+            <p>Expenses Paid: ${money(yearlyExpenses)}</p>
+            <p><strong>Net Cash Surplus: ${money(yearlyNet)}</strong></p>
+        </div>
+    `;
+}
+
+document.getElementById("generateReportBtn")
+    .addEventListener("click", generateFinancialReport);
+
+initializeFinancialReports();
 </script>
 </body>
 </html>
