@@ -120,7 +120,7 @@ button {
             onclick="location.href='invoice.html'">
             💰 Open Invoice Center
         </button>
-<div style="
+<div id="receivableSection" style="
     margin-top:25px;
     padding:20px;
     background:#f4f7fa;
@@ -154,7 +154,7 @@ button {
     </div>
 
 </div>
-   <div class="panel">
+   <div class="panel" id="paidSection">
 
     <h2 style="color:#1697C9;">
         Paid Invoice History
@@ -170,7 +170,7 @@ button {
     </div>
 
 </div>  
-        <div class="panel">
+        <div class="panel" id="expensesSection">
 
     <h2 style="color:#1697C9;">
         Business Expenses
@@ -252,7 +252,7 @@ button {
     </div>
 
 </div>
-        <div class="panel">
+        <div class="panel" id="reportsSection">
 
     <h2 style="color:#1697C9;">
         Financial Reports
@@ -302,7 +302,7 @@ button {
     </div>
 
 </div>
-        <div class="panel">
+        <div class="panel" id="backupSection">
 
     <h2 style="color:#1697C9;">
         Accounting Backup & Restore
@@ -1120,6 +1120,32 @@ async function restoreAccountingData() {
 
 document.getElementById("restoreAccountingBtn")
     .addEventListener("click", restoreAccountingData);
+function showAccountingSection() {
+
+    const selected =
+        document.getElementById("accountingSection").value;
+
+    const sections = {
+        receivable: "receivableSection",
+        paid: "paidSection",
+        expenses: "expensesSection",
+        reports: "reportsSection",
+        backup: "backupSection"
+    };
+
+    Object.values(sections).forEach(id => {
+        document.getElementById(id).style.display = "none";
+    });
+
+    document.getElementById(
+        sections[selected]
+    ).style.display = "block";
+}
+
+document.getElementById("accountingSection")
+    .addEventListener("change", showAccountingSection);
+
+showAccountingSection();
 </script>
 </body>
 </html>
