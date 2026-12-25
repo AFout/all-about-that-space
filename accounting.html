@@ -99,6 +99,7 @@ button {
         <option value="paid">Paid Invoice History</option>
         <option value="expenses">Business Expenses</option>
         <option value="reports">Financial Reports</option>
+        <option value="mileage">Mileage Reports</option>
         <option value="backup">Backup & Restore</option>
 
     </select>
@@ -322,6 +323,62 @@ button {
     <div id="financialReportResults"
          style="margin-top:20px;text-align:left;">
         Select a month and year to view the report.
+    </div>
+
+</div>
+        <div class="panel" id="mileageSection">
+
+    <h2 style="color:#1697C9;">
+        Mileage Reports
+    </h2>
+
+    <p>
+        Review business mileage recorded by cleaners
+        for property visits and general business trips.
+    </p>
+
+    <label for="mileageReportYear">Year</label>
+    <select id="mileageReportYear"></select>
+
+    <label for="mileageReportMonth">Month</label>
+    <select id="mileageReportMonth">
+        <option value="all">All Months</option>
+        <option value="0">January</option>
+        <option value="1">February</option>
+        <option value="2">March</option>
+        <option value="3">April</option>
+        <option value="4">May</option>
+        <option value="5">June</option>
+        <option value="6">July</option>
+        <option value="7">August</option>
+        <option value="8">September</option>
+        <option value="9">October</option>
+        <option value="10">November</option>
+        <option value="11">December</option>
+    </select>
+
+    <label for="mileageReportCleaner">Cleaner</label>
+    <select id="mileageReportCleaner">
+        <option value="all">All Cleaners</option>
+        <option value="AF">AF</option>
+        <option value="FF">FF</option>
+    </select>
+
+    <label for="mileageReportProperty">Property</label>
+    <select id="mileageReportProperty">
+        <option value="all">All Properties and Business Trips</option>
+    </select>
+
+    <button
+        class="invoiceBtn"
+        id="generateMileageReportBtn"
+        type="button">
+        Generate Mileage Report
+    </button>
+
+    <div id="mileageReportResults"
+         style="margin-top:20px;text-align:left;">
+        Select your filters to view mileage records.
     </div>
 
 </div>
@@ -1199,6 +1256,7 @@ function showAccountingSection() {
         paid: "paidSection",
         expenses: "expensesSection",
         reports: "reportsSection",
+        mileage: "mileageSection",
         backup: "backupSection"
     };
 
