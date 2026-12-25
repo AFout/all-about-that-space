@@ -1,1 +1,173 @@
+{`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mileage Tracker</title>
 
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fa;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.logo {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin: auto;
+}
+
+h1 {
+    color: #1697C9;
+    text-align: center;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    background: #1697C9;
+    color: white;
+    cursor: pointer;
+}
+
+.total {
+    background: #e8f5e9;
+    padding: 18px;
+    margin-top: 20px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<img class="logo" src="logo.png"
+     alt="All About That Space Property Services">
+
+<h1>Mileage Tracker</h1>
+
+<label for="cleaner">Cleaner</label>
+<select id="cleaner">
+    <option value="">Select Cleaner</option>
+    <option value="AF">AF</option>
+    <option value="FF">FF</option>
+</select>
+
+<label for="property">Property or Business Trip</label>
+<select id="property">
+    <option value="General Business">General Business</option>
+</select>
+
+<label for="tripDate">Trip Date</label>
+<input type="date" id="tripDate">
+
+<label for="purpose">Trip Purpose</label>
+<select id="purpose">
+    <option value="">Select Purpose</option>
+    <option value="Property Visit">Property Visit</option>
+    <option value="Supply Run">Supply Run</option>
+    <option value="Between Properties">Between Properties</option>
+    <option value="Equipment Pickup">Equipment Pickup</option>
+    <option value="Other Business Travel">Other Business Travel</option>
+</select>
+
+<label for="startMiles">Starting Odometer</label>
+<input type="number" id="startMiles" min="0" step="0.1"
+       placeholder="Starting mileage">
+
+<label for="endMiles">Ending Odometer</label>
+<input type="number" id="endMiles" min="0" step="0.1"
+       placeholder="Ending mileage">
+
+<div class="total">
+    Miles Traveled: <span id="totalMiles">0.0</span>
+</div>
+
+<label for="tripNotes">Notes (Optional)</label>
+<textarea id="tripNotes" rows="3"
+          placeholder="Trip details"></textarea>
+
+<button type="button" id="saveTripBtn">
+    Save Mileage Entry
+</button>
+
+<button type="button"
+        onclick="location.href='properties.html'">
+    Return to Property Dashboard
+</button>
+
+</div>
+
+<script>
+function calculateMiles() {
+    const startText =
+        document.getElementById("startMiles").value;
+    const endText =
+        document.getElementById("endMiles").value;
+
+    const start = Number(startText);
+    const end = Number(endText);
+
+    const valid =
+        startText !== "" &&
+        endText !== "" &&
+        Number.isFinite(start) &&
+        Number.isFinite(end) &&
+        end >= start;
+
+    document.getElementById("totalMiles").textContent =
+        valid ? (end - start).toFixed(1) : "0.0";
+}
+
+document.getElementById("startMiles")
+    .addEventListener("input", calculateMiles);
+
+document.getElementById("endMiles")
+    .addEventListener("input", calculateMiles);
+
+document.getElementById("saveTripBtn")
+    .addEventListener("click", function() {
+        alert("Mileage saving will be connected next.");
+    });
+
+document.getElementById("tripDate").value =
+    new Date().toISOString().slice(0, 10);
+</script>
+
+</body>
+</html>`}
