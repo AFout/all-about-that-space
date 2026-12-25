@@ -558,56 +558,11 @@ function saveExpense() {
     loadExpenses();
 }
 
-function loadExpenses() {
+document.getElementById("expenseFilterYear")
+    .addEventListener("change", loadExpenses);
 
-    const expenses = JSON.parse(
-        localStorage.getItem("BusinessExpenses") || "[]"
-    );
-
-    const list = document.getElementById("expenseList");
-
-    list.innerHTML = "";
-
-    if (expenses.length === 0) {
-        list.textContent = "No expenses recorded yet.";
-        return;
-    }
-
-    expenses.forEach(expense => {
-
-        const row = document.createElement("div");
-
-        row.style.cssText = `
-            background:white;
-            border:1px solid #ddd;
-            border-radius:10px;
-            padding:15px;
-            margin-top:10px;
-            text-align:left;
-        `;
-
-        const details = [
-            ["Date Paid", expense.date],
-            ["Category", expense.category],
-            ["Vendor", expense.vendor],
-            ["Description", expense.description],
-            ["Amount", "$" + Number(expense.amount).toFixed(2)]
-        ];
-
-        details.forEach(([label, value]) => {
-            const line = document.createElement("p");
-            const strong = document.createElement("strong");
-            strong.textContent = label + ": ";
-            line.appendChild(strong);
-            line.appendChild(
-                document.createTextNode(String(value ?? ""))
-            );
-            row.appendChild(line);
-        });
-
-        list.appendChild(row);
-    });
-}
+document.getElementById("expenseFilterMonth")
+    .addEventListener("change", loadExpenses);
 
 document.getElementById("saveExpenseBtn")
     .addEventListener("click", saveExpense);
@@ -635,6 +590,11 @@ function initializeFinancialReports() {
     yearSelect.value = currentYear;
     monthSelect.value = new Date().getMonth();
 }
+document.getElementById("expenseFilterYear")
+    .addEventListener("change", loadExpenses);
+
+document.getElementById("expenseFilterMonth")
+    .addEventListener("change", loadExpenses);
 
 function generateFinancialReport() {
 
