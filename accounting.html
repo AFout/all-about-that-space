@@ -752,6 +752,77 @@ function downloadAccountingBackup() {
 
 document.getElementById("backupAccountingBtn")
     .addEventListener("click", downloadAccountingBackup);
+async function restoreAccountingData() {
+
+    const fileInput =
+        document.getElementById("restoreAccountingFile");
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select an accounting backup file.");
+        return;
+    }
+
+    let backup;
+
+    try {
+        const text = await file.text();
+        backup = JSON.parse(text);
+    } catch (error) {
+        alert("This file is not valid JSON.");
+        return;
+    }
+
+    if (
+        !backup ||
+        backup.version !== 1 ||
+        !Array.isArray(backup.invoices) ||
+        !Array.isArray(backup.expenses) ||
+        !("nextInvoiceNumber" in backup)
+    ) {
+        alert("This is not a valid Accounting Center backup.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "WARNING!\n\n" +
+        "Restoring this backup will replace the current:\n" +
+        "- Saved invoices and payment records\n" +
+        "- Business expenses\n" +
+        "- Next invoice number\n\n" +
+        "Any newer records not included in this backup could be lost.\n\n" +
+        "Continue?"
+    );
+
+    if (!confirmed) return;
+
+    localStorage.setItem(
+        "Invoices",
+        JSON.stringify(backup.invoices)
+    );
+
+    localStorage.setItem(
+        "BusinessExpenses",
+        JSON.stringify(backup.expenses)
+    );
+
+    if (backup.nextInvoiceNumber !== null) {
+        localStorage.setItem(
+            "NextInvoiceNumber",
+            String(backup.nextInvoiceNumber)
+        );
+    } else {
+        localStorage.removeItem("NextInvoiceNumber");
+    }
+
+    alert("Accounting data restored successfully!");
+
+    location.reload();
+}
+
+document.getElementById("restoreAccountingBtn")
+    .addEventListener("click", restoreAccountingData);
 </script>
 </body>
 </html>
