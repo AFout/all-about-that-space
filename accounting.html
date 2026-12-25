@@ -400,6 +400,106 @@ function loadPaidInvoiceHistory() {
 }
 loadAccountsReceivable();
 loadPaidInvoiceHistory();
+function saveExpense() {
+
+    const date = document.getElementById("expenseDate").value;
+    const category = document.getElementById("expenseCategory").value;
+    const vendor = document.getElementById("expenseVendor").value.trim();
+    const description = document.getElementById("expenseDescription").value.trim();
+    const amountText = document.getElementById("expenseAmount").value;
+    const amount = Number(amountText);
+
+    if (!date || !category || !vendor || !description ||
+        !amountText || !Number.isFinite(amount) || amount <= 0) {
+        alert("Please complete all expense fields with a valid amount.");
+        return;
+    }
+
+    const expenses = JSON.parse(
+        localStorage.getItem("BusinessExpenses") || "[]"
+    );
+
+    expenses.push({
+        id: Date.now().toString(),
+        date: date,
+        category: category,
+        vendor: vendor,
+        description: description,
+        amount: amount,
+        dateEntered: new Date().toISOString()
+    });
+
+    localStorage.setItem(
+        "BusinessExpenses",
+        JSON.stringify(expenses)
+    );
+
+    alert("Expense saved successfully!");
+
+    document.getElementById("expenseDate").value = "";
+    document.getElementById("expenseCategory").value = "";
+    document.getElementById("expenseVendor").value = "";
+    document.getElementById("expenseDescription").value = "";
+    document.getElementById("expenseAmount").value = "";
+
+    loadExpenses();
+}
+
+function loadExpenses() {
+
+    const expenses = JSON.parse(
+        localStorage.getItem("BusinessExpenses") || "[]"
+    );
+
+    const list = document.getElementById("expenseList");
+
+    list.innerHTML = "";
+
+    if (expenses.length === 0) {
+        list.textContent = "No expenses recorded yet.";
+        return;
+    }
+
+    expenses.forEach(expense => {
+
+        const row = document.createElement("div");
+
+        row.style.cssText = `
+            background:white;
+            border:1px solid #ddd;
+            border-radius:10px;
+            padding:15px;
+            margin-top:10px;
+            text-align:left;
+        `;
+
+        const details = [
+            ["Date Paid", expense.date],
+            ["Category", expense.category],
+            ["Vendor", expense.vendor],
+            ["Description", expense.description],
+            ["Amount", "$" + Number(expense.amount).toFixed(2)]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            line.appendChild(strong);
+            line.appendChild(
+                document.createTextNode(String(value ?? ""))
+            );
+            row.appendChild(line);
+        });
+
+        list.appendChild(row);
+    });
+}
+
+document.getElementById("saveExpenseBtn")
+    .addEventListener("click", saveExpense);
+
+loadExpenses();
 </script>
 </body>
 </html>
