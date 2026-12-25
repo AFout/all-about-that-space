@@ -419,6 +419,13 @@ console.log("Accounting Mileage Firebase Ready");
         type="button">
         Generate Mileage Report
     </button>
+    <button
+    class="invoiceBtn"
+    id="downloadMileagePdfBtn"
+    type="button"
+    style="margin-top:10px;">
+    📄 Download Mileage Report PDF
+</button>
 
     <div id="mileageReportResults"
          style="margin-top:20px;text-align:left;">
@@ -1429,6 +1436,205 @@ async function generateMileageReport() {
 
 document.getElementById("generateMileageReportBtn")
     .addEventListener("click", generateMileageReport);
+async function downloadMileageReportPDF() {
+    const button = document.getElementById("downloadMileagePdfBtn");
+
+    if (!window.jspdf) {
+        alert("PDF library is not ready. Please refresh.");
+        return;
+    }
+
+    if (typeof window.loadMileageTripsFromFirebase !== "function") {
+        alert("Mileage Firebase is not ready. Please refresh.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Preparing PDF...";
+
+    try {
+        const trips = await window.loadMileageTripsFromFirebase();
+
+        const year = document.getElementById("mileageReportYear").value;
+        const month = document.getElementById("mileageReportMonth").value;
+        const cleaner = document.getElementById("mileageReportCleaner").value;
+        const property = document.getElementById("mileageReportProperty").value;
+
+        const filtered = trips.filter(trip => {
+            if (!trip.date) return false;
+
+            const parts = trip.date.split("-");
+            const tripYear = parts[0];
+            const tripMonth = String(Number(parts[1]) - 1);
+
+            return (
+                (year === "all" || year === tripYear) &&
+                (month === "all" || month === tripMonth) &&
+                (cleaner === "all" || cleaner === trip.cleaner) &&
+                (property === "all" || property === trip.property)
+            );
+        });
+
+        const totalMiles = filtered.reduce(
+            (sum, trip) => sum + (Number(trip.miles) || 0), 0
+        );
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        let y = 15;
+        const bottom = 275;
+
+        const logo = new Image();
+        logo.src = "./logo.png";
+
+        await new Promise(resolve => {
+            if (logo.complete) {
+                resolve();
+            } else {
+                logo.onload = resolve;
+                logo.onerror = resolve;
+            }
+        });
+
+        if (logo.naturalWidth > 0) {
+            pdf.addImage(logo, "PNG", 70, y, 70, 28);
+            y += 36;
+        }
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(16);
+        pdf.text("ALL ABOUT THAT SPACE", 105, y, {
+            align: "center"
+        });
+
+        y += 8;
+        pdf.setFontSize(12);
+        pdf.text("PROPERTY SERVICES", 105, y, {
+            align: "center"
+        });
+
+        y += 14;
+        pdf.setFontSize(14);
+        pdf.text("MILEAGE REPORT", 105, y, {
+            align: "center"
+        });
+
+        y += 12;
+
+        pdf.setFontSize(10);
+        pdf.setFont("helvetica", "normal");
+
+        const monthLabel = month === "all"
+            ? "All Months"
+            : monthNames[Number(month)];
+
+        const filters = [
+            "Period: " + monthLabel + " / " + (year === "all" ? "All Years" : year),
+            "Cleaner: " + (cleaner === "all" ? "All Cleaners" : cleaner),
+            "Property: " + (property === "all" ? "All Properties" : property)
+        ];
+
+        filters.forEach(text => {
+            const lines = pdf.splitTextToSize(text, 180);
+            pdf.text(lines, 15, y);
+            y += lines.length * 5 + 3;
+        });
+
+        y += 5;
+
+        function header() {
+            if (y + 14 > bottom) {
+                pdf.addPage();
+                y = 20;
+            }
+
+            pdf.setFillColor(22, 151, 201);
+            pdf.rect(15, y, 180, 11, "F");
+            pdf.setTextColor(255, 255, 255);
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(11);
+            pdf.text("BUSINESS MILEAGE ENTRIES", 105, y + 7.5, {
+                align: "center"
+            });
+            pdf.setTextColor(0, 0, 0);
+            y += 16;
+        }
+
+        header();
+
+        filtered.forEach(trip => {
+            const lines = [
+                "Date: " + (trip.date || ""),
+                "Cleaner: " + (trip.cleaner || ""),
+                "Property: " + (trip.property || ""),
+                "Purpose: " + (trip.purpose || ""),
+                "Odometer: " + trip.startOdometer + " to " + trip.endOdometer,
+                "Miles: " + Number(trip.miles || 0).toFixed(1),
+                "Notes: " + (trip.notes || "")
+            ];
+
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(9);
+
+            const wrapped = lines.flatMap(line =>
+                pdf.splitTextToSize(line, 168)
+            );
+
+            const height = wrapped.length * 5 + 10;
+
+            if (y + height > bottom) {
+                pdf.addPage();
+                y = 20;
+                header();
+            }
+
+            pdf.setDrawColor(190, 190, 190);
+            pdf.rect(15, y, 180, height);
+            pdf.text(wrapped, 20, y + 7);
+            y += height + 4;
+        });
+
+        if (y + 25 > bottom) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        pdf.setFillColor(232, 245, 233);
+                pdf.setDrawColor(190, 190, 190);
+        pdf.rect(15, y + 5, 180, 18, "FD");
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(14);
+        pdf.setTextColor(0, 0, 0);
+
+        pdf.text(
+            "TOTAL MILES: " + totalMiles.toFixed(1),
+            105,
+            y + 17,
+            { align: "center" }
+        );
+
+        const filename =
+            "Mileage_Report_" +
+            (year === "all" ? "AllYears" : year) + "_" +
+            (month === "all"
+                ? "AllMonths"
+                : String(Number(month) + 1).padStart(2, "0"));
+
+        pdf.save(filename + ".pdf");
+
+    } catch (error) {
+        console.error("Mileage PDF failed:", error);
+        alert("Could not generate the mileage PDF. Check the Console.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Download Mileage Report PDF";
+    }
+}
+
+document.getElementById("downloadMileagePdfBtn")
+    .addEventListener("click", downloadMileageReportPDF);
 function showAccountingSection() {
 
     const selected =
