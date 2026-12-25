@@ -709,6 +709,49 @@ document.getElementById("generateReportBtn")
     .addEventListener("click", generateFinancialReport);
 
 initializeFinancialReports();
+function downloadAccountingBackup() {
+
+    const backup = {
+        version: 1,
+        createdAt: new Date().toISOString(),
+
+        invoices: JSON.parse(
+            localStorage.getItem("Invoices") || "[]"
+        ),
+
+        expenses: JSON.parse(
+            localStorage.getItem("BusinessExpenses") || "[]"
+        ),
+
+        nextInvoiceNumber:
+            localStorage.getItem("NextInvoiceNumber")
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+
+    const blob = new Blob(
+        [json],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.download = "Accounting_Backup_" + date + ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("backupAccountingBtn")
+    .addEventListener("click", downloadAccountingBackup);
 </script>
 </body>
 </html>
