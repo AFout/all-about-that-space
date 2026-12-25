@@ -557,7 +557,96 @@ function saveExpense() {
 
     loadExpenses();
 }
+function loadExpenses() {
 
+    const expenses = JSON.parse(
+        localStorage.getItem("BusinessExpenses") || "[]"
+    );
+
+    const list = document.getElementById("expenseList");
+    const yearSelect = document.getElementById("expenseFilterYear");
+    const monthSelect = document.getElementById("expenseFilterMonth");
+
+    const years = new Set([
+        new Date().getFullYear(),
+        ...expenses
+            .filter(expense => expense.date)
+            .map(expense => Number(expense.date.split("-")[0]))
+    ]);
+
+    const previousYear = yearSelect.value || "all";
+
+    yearSelect.innerHTML = '<option value="all">All Years</option>';
+
+    [...years].sort((a, b) => b - a).forEach(year => {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+    });
+
+    yearSelect.value = [...yearSelect.options].some(
+        option => option.value === previousYear
+    ) ? previousYear : "all";
+
+    const selectedYear = yearSelect.value;
+    const selectedMonth = monthSelect.value;
+
+    const filteredExpenses = expenses.filter(expense => {
+        if (!expense.date) return false;
+
+        const parts = expense.date.split("-");
+        const year = parts[0];
+        const month = String(Number(parts[1]) - 1);
+
+        return (
+            (selectedYear === "all" || selectedYear === year) &&
+            (selectedMonth === "all" || selectedMonth === month)
+        );
+    });
+
+    list.innerHTML = "";
+
+    if (filteredExpenses.length === 0) {
+        list.textContent = "No expenses for the selected period.";
+        return;
+    }
+
+    filteredExpenses.forEach(expense => {
+
+        const row = document.createElement("div");
+
+        row.style.cssText = `
+            background:white;
+            border:1px solid #ddd;
+            border-radius:10px;
+            padding:15px;
+            margin-top:10px;
+            text-align:left;
+        `;
+
+        const details = [
+            ["Date Paid", expense.date],
+            ["Category", expense.category],
+            ["Vendor", expense.vendor],
+            ["Description", expense.description],
+            ["Amount", "$" + Number(expense.amount).toFixed(2)]
+        ];
+
+        details.forEach(([label, value]) => {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            line.appendChild(strong);
+            line.appendChild(
+                document.createTextNode(String(value ?? ""))
+            );
+            row.appendChild(line);
+        });
+
+        list.appendChild(row);
+    });
+}
 document.getElementById("expenseFilterYear")
     .addEventListener("change", loadExpenses);
 
@@ -590,11 +679,6 @@ function initializeFinancialReports() {
     yearSelect.value = currentYear;
     monthSelect.value = new Date().getMonth();
 }
-document.getElementById("expenseFilterYear")
-    .addEventListener("change", loadExpenses);
-
-document.getElementById("expenseFilterMonth")
-    .addEventListener("change", loadExpenses);
 
 function generateFinancialReport() {
 
