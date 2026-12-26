@@ -110,7 +110,9 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
-  doc
+  doc,
+  getDoc,
+  setDoc
 } from 
 "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
@@ -132,6 +134,8 @@ window.addDoc = addDoc;
 window.getDocs = getDocs;
 window.deleteDoc=deleteDoc;
 window.doc = doc;
+window.getDoc = getDoc;
+window.setDoc = setDoc;
 
 window.firebaseReady = true;
 console.log("Firebase Ready");
@@ -194,15 +198,53 @@ onclick="location.href='accounting.html'">
 
     </div>
 
-    <div class="panel">
+        <div class="panel">
 
         <h3>Saved Properties</h3>
 
         <div id="propertyList">
-
             No Properties Yet
-
         </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h3>📝 Cleaner Reminders</h3>
+
+        <p style="font-size:14px;color:#666;">
+            Leave reminders for upcoming jobs,
+            supplies needed, or anything to remember.
+        </p>
+
+        <textarea
+            id="cleanerReminders"
+            placeholder="Example: Bring bleach for next job..."
+            rows="5"
+            style="
+                width:100%;
+                padding:12px;
+                border:1px solid #ccc;
+                border-radius:10px;
+                box-sizing:border-box;
+                font-family:Arial,sans-serif;
+                font-size:16px;
+                resize:vertical;
+            "
+        ></textarea>
+
+        <button
+            id="saveRemindersBtn"
+            type="button"
+            style="margin-top:12px;"
+        >
+            Save Reminders
+        </button>
+
+        <p
+            id="reminderStatus"
+            style="font-size:14px;color:#666;"
+        ></p>
 
     </div>
 
@@ -399,6 +441,55 @@ function selectProperty(property) {
 
 
 }
+async function saveCleanerReminders() {
+    const box = document.getElementById("cleanerReminders");
+    const status = document.getElementById("reminderStatus");
+    const button = document.getElementById("saveRemindersBtn");
+
+    button.disabled = true;
+    status.textContent = "Saving reminders...";
+
+    try {
+        await window.setDoc(
+            window.doc(window.db, "appSettings", "cleanerReminders"),
+            {
+                message: box.value,
+                updatedAt: new Date().toISOString()
+            }
+        );
+
+        status.textContent = "Reminders saved!";
+    } catch (error) {
+        console.error("Reminder save failed:", error);
+        status.textContent = "Could not save reminders.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function loadCleanerReminders() {
+    const box = document.getElementById("cleanerReminders");
+    const status = document.getElementById("reminderStatus");
+
+    try {
+        const snapshot = await window.getDoc(
+            window.doc(window.db, "appSettings", "cleanerReminders")
+        );
+
+        if (snapshot.exists()) {
+            box.value = snapshot.data().message || "";
+        }
+
+    } catch (error) {
+        console.error("Reminder load failed:", error);
+        status.textContent = "Could not load reminders.";
+    }
+}
+
+document.getElementById("saveRemindersBtn")
+    .addEventListener("click", saveCleanerReminders);
+
+setTimeout(loadCleanerReminders, 1000);
 setTimeout(loadProperties, 1000);
 
 </script>
