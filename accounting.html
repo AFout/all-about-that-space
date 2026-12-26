@@ -261,6 +261,8 @@ console.log("Accounting Mileage Firebase Ready");
         <option value="Insurance">Insurance</option>
         <option value="Payroll">Payroll</option>
         <option value="Repairs">Repairs</option>
+        <option value="Meals">Meals</option>
+        <option value="Owner Draws">Owner Draws</option>
         <option value="Other">Other</option>
     </select>
 
@@ -906,6 +908,11 @@ function generateFinancialReport() {
     let yearlyRevenue = 0;
     let yearlyExpenses = 0;
 
+    let monthlyOwnerDraws =0;
+    let yearlyOwnerDraws = 0;
+    const monthlyCategories = {};
+    const yearlyCategories = {};
+
     invoices.forEach(invoice => {
         if (invoice.status !== "Paid" || !invoice.paymentDate) return;
 
@@ -923,7 +930,7 @@ function generateFinancialReport() {
         }
     });
 
-    expenses.forEach(expense => {
+        expenses.forEach(expense => {
         if (!expense.date) return;
 
         const parts = expense.date.split("-");
@@ -931,19 +938,46 @@ function generateFinancialReport() {
         const expenseMonth = Number(parts[1]) - 1;
         const amount = Number(expense.amount) || 0;
 
-        if (expenseYear === year) {
-            yearlyExpenses += amount;
+        if (expenseYear !== year) return;
+
+        if (expense.category === "Owner Draws") {
+            yearlyOwnerDraws += amount;
 
             if (expenseMonth === month) {
-                monthlyExpenses += amount;
+                monthlyOwnerDraws += amount;
             }
-        }
-    });
+       } else {
+    yearlyExpenses += amount;
 
+    const category = expense.category || "Other";
+
+    yearlyCategories[category] =
+        (yearlyCategories[category] || 0) + amount;
+
+    if (expenseMonth === month) {
+        monthlyExpenses += amount;
+
+        monthlyCategories[category] =
+            (monthlyCategories[category] || 0) + amount;
+    }
+}
+    });
     const monthlyNet = monthlyRevenue - monthlyExpenses;
     const yearlyNet = yearlyRevenue - yearlyExpenses;
 
     const money = value => "$" + value.toFixed(2);
+    const categoryRows = categories => {
+    const entries = Object.entries(categories)
+        .sort(([a], [b]) => a.localeCompare(b));
+
+    if (entries.length === 0) {
+        return "<p>No expenses recorded.</p>";
+    }
+
+    return entries.map(([category, total]) => `
+        <p>${category}: ${money(total)}</p>
+    `).join("");
+};
 
     document.getElementById("financialReportResults").innerHTML = `
         <div style="
@@ -972,14 +1006,22 @@ function generateFinancialReport() {
             <h3>Monthly Summary</h3>
             <p>Revenue Received: ${money(monthlyRevenue)}</p>
             <p>Expenses Paid: ${money(monthlyExpenses)}</p>
+            <h4>Expenses by Category</h4>
+            ${categoryRows(monthlyCategories)}
             <p><strong>Net Cash Surplus: ${money(monthlyNet)}</strong></p>
+            <p>Owner Draws: ${money(monthlyOwnerDraws)}</p>
+            <p><strong>Surplus Less Owner Draws: ${money(monthlyNet - monthlyOwnerDraws)}</strong></p>
 
             <hr>
 
-            <h3>Yearly Summary: ${year}</h3>
-            <p>Revenue Received: ${money(yearlyRevenue)}</p>
-            <p>Expenses Paid: ${money(yearlyExpenses)}</p>
-            <p><strong>Net Cash Surplus: ${money(yearlyNet)}</strong></p>
+           <h3>Yearly Summary: ${year}</h3>
+           <p>Revenue Received: ${money(yearlyRevenue)}</p>
+           <h4>Expenses by Category</h4>
+            ${categoryRows(yearlyCategories)}
+           <p>Expenses Paid: ${money(yearlyExpenses)}</p>
+           <p><strong>Net Cash Surplus: ${money(yearlyNet)}</strong></p>
+           <p>Owner Draws: ${money(yearlyOwnerDraws)}</p>
+           <p><strong>Surplus Less Owner Draws: ${money(yearlyNet - yearlyOwnerDraws)}</strong></p>
         </div>
     `;
 }
@@ -1007,9 +1049,14 @@ async function downloadFinancialReportPDF() {
     );
 
     let monthlyRevenue = 0;
-    let monthlyExpenses = 0;
-    let yearlyRevenue = 0;
-    let yearlyExpenses = 0;
+let monthlyExpenses = 0;
+let yearlyRevenue = 0;
+let yearlyExpenses = 0;
+
+let monthlyOwnerDraws = 0;
+let yearlyOwnerDraws = 0;
+const monthlyCategories = {};
+const yearlyCategories = {};
 
     invoices.forEach(invoice => {
 
@@ -1031,22 +1078,37 @@ async function downloadFinancialReportPDF() {
     });
 
     expenses.forEach(expense => {
+    if (!expense.date) return;
 
-        if (!expense.date) return;
+    const parts = expense.date.split("-");
+    const expenseYear = Number(parts[0]);
+    const expenseMonth = Number(parts[1]) - 1;
+    const amount = Number(expense.amount) || 0;
 
-        const parts = expense.date.split("-");
-        const expenseYear = Number(parts[0]);
-        const expenseMonth = Number(parts[1]) - 1;
-        const amount = Number(expense.amount) || 0;
+    if (expenseYear !== year) return;
 
-        if (expenseYear === year) {
-            yearlyExpenses += amount;
+    if (expense.category === "Owner Draws") {
+        yearlyOwnerDraws += amount;
 
-            if (expenseMonth === month) {
-                monthlyExpenses += amount;
-            }
+        if (expenseMonth === month) {
+            monthlyOwnerDraws += amount;
         }
-    });
+    } else {
+    yearlyExpenses += amount;
+
+    const category = expense.category || "Other";
+
+    yearlyCategories[category] =
+        (yearlyCategories[category] || 0) + amount;
+
+    if (expenseMonth === month) {
+        monthlyExpenses += amount;
+
+        monthlyCategories[category] =
+            (monthlyCategories[category] || 0) + amount;
+    }
+}
+});
 
     const money = value => "$" + value.toFixed(2);
 
@@ -1100,61 +1162,123 @@ async function downloadFinancialReportPDF() {
 
     function sectionHeader(title) {
 
-        pdf.setFillColor(22, 151, 201);
-        pdf.rect(15, y, 180, 12, "F");
-
-        pdf.setTextColor(255, 255, 255);
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(12);
-
-        pdf.text(title, 105, y + 8, {
-            align: "center"
-        });
-
-        pdf.setTextColor(0, 0, 0);
-        y += 17;
+    if (y + 17 > 275) {
+        pdf.addPage();
+        y = 20;
     }
 
+    pdf.setFillColor(22, 151, 201);
+    pdf.rect(15, y, 180, 12, "F");
+
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+
+    pdf.text(title, 105, y + 8, {
+        align: "center"
+    });
+
+    pdf.setTextColor(0, 0, 0);
+    y += 17;
+}
     function reportRow(label, amount) {
 
-        pdf.setDrawColor(190, 190, 190);
-        pdf.rect(15, y, 120, 12);
-        pdf.rect(135, y, 60, 12);
-
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(11);
-
-        pdf.text(label, 20, y + 8);
-        pdf.text(money(amount), 190, y + 8, {
-            align: "right"
-        });
-
-        y += 12;
+    if (y + 12 > 275) {
+        pdf.addPage();
+        y = 20;
     }
 
-    sectionHeader("MONTHLY SUMMARY");
+    pdf.setDrawColor(190, 190, 190);
+    pdf.rect(15, y, 120, 12);
+    pdf.rect(135, y, 60, 12);
 
-    reportRow("Revenue Received", monthlyRevenue);
-    reportRow("Expenses Paid", monthlyExpenses);
-    reportRow(
-        "Net Cash Surplus",
-        monthlyRevenue - monthlyExpenses
-    );
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(11);
+    pdf.setTextColor(0, 0, 0);
+
+    pdf.text(label, 20, y + 8);
+    pdf.text(money(amount), 190, y + 8, {
+        align: "right"
+    });
+
+    y += 12;
+}
+function categorySectionHeader(title) {
+    if (y + 29 > 275) {
+        pdf.addPage();
+        y = 20;
+    }
+
+    sectionHeader(title);
+}
+function categoryReportRows(categories) {
+    const entries = Object.entries(categories)
+        .sort(([a], [b]) => a.localeCompare(b));
+
+    if (entries.length === 0) {
+        reportRow("No expenses recorded", 0);
+        return;
+    }
+
+    entries.forEach(([category, total]) => {
+        if (y + 12 > 275) {
+            pdf.addPage();
+            y = 20;
+        }
+
+        reportRow(category, total);
+    });
+}
+   sectionHeader("MONTHLY SUMMARY");
+
+reportRow("Revenue Received", monthlyRevenue);
+if (y + 29 > 275) {
+    pdf.addPage();
+    y = 20;
+}
+sectionHeader("EXPENSES BY CATEGORY");
+categoryReportRows(monthlyCategories);
+reportRow("Expenses Paid", monthlyExpenses);
+reportRow(
+    "Net Cash Surplus",
+    monthlyRevenue - monthlyExpenses
+);
+reportRow("Owner Draws", monthlyOwnerDraws);
+reportRow(
+    "Surplus Less Owner Draws",
+    monthlyRevenue - monthlyExpenses - monthlyOwnerDraws
+);
 
     y += 15;
 
     sectionHeader("YEARLY SUMMARY");
 
-    reportRow("Revenue Received", yearlyRevenue);
-    reportRow("Expenses Paid", yearlyExpenses);
-    reportRow(
-        "Net Cash Surplus",
-        yearlyRevenue - yearlyExpenses
-    );
+reportRow("Revenue Received", yearlyRevenue);
+if (y + 29 > 275) {
+    pdf.addPage();
+    y = 20;
+}
+sectionHeader("YEARLY EXPENSES BY CATEGORY");
+categoryReportRows(yearlyCategories);
+reportRow("Expenses Paid", yearlyExpenses);
+reportRow(
+    "Net Cash Surplus",
+    yearlyRevenue - yearlyExpenses
+);
+reportRow("Owner Draws", yearlyOwnerDraws);
+reportRow(
+    "Surplus Less Owner Draws",
+    yearlyRevenue - yearlyExpenses - yearlyOwnerDraws
+);
 
-    y += 15;
+       y += 15;
 
-    pdf.setFont("helvetica", "italic");
+   if (y + 18 > 275) {
+    pdf.addPage();
+    y = 20;
+}
+
+pdf.setFont("helvetica", "italic");
     pdf.setFontSize(9);
 
     pdf.text(
